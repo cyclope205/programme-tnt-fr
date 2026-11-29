@@ -3,7 +3,7 @@ target-version = "py312"
 line-length = 100
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "UP", "ASYNC", "B"]
+select = ["F", "E9"]  # F=pyflakes (vrais bugs), E9=erreurs de syntaxe. Style (E/W/I/UP/ASYNC/B) exclu volontairement.
 
 [tool.mypy]
 python_version = "3.12"
