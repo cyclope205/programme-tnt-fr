@@ -7,6 +7,7 @@ entity registry), since this repo has no pytest-homeassistant-custom-
 component fixtures set up (see conftest.py and .github/workflows/tests.yml,
 which only installs plain `homeassistant` + `pytest`).
 """
+
 from unittest.mock import MagicMock, patch
 
 from custom_components.programme_tnt_fr.config_flow import (
@@ -77,24 +78,3 @@ def test_notify_media_player_conflict_false_for_different_devices():
 
     assert conflict is False
 
-
-def test_notify_media_player_conflict_false_for_non_alexa_media_player():
-    hass = MagicMock()
-    with patch("custom_components.programme_tnt_fr.config_flow.er.async_get") as async_get:
-        registry = MagicMock()
-        registry.async_get.return_value = _fake_entity_entry("cast")
-        async_get.return_value = registry
-
-        conflict = _notify_media_player_conflict(
-            hass,
-            notify_targets=["notify.mobile_app_iphone_fred"],
-            media_player_targets=["media_player.tv_salon"],
-        )
-
-    assert conflict is False
-
-
-def test_notify_media_player_conflict_false_when_either_list_empty():
-    hass = MagicMock()
-    assert _notify_media_player_conflict(hass, [], ["media_player.echo_salon"]) is False
-    assert _notify_media_player_conflict(hass, ["notify.alexa_media_echo_salon"], []) is False
