@@ -1,4 +1,5 @@
 """Config flow for Programme TNT FR."""
+
 from __future__ import annotations
 
 import voluptuous as vol
@@ -70,8 +71,7 @@ def _notify_media_player_conflict(
     if not notify_targets or not media_player_targets:
         return False
     notify_slugs = {
-        slug[len("notify.") :] if slug.startswith("notify.") else slug
-        for slug in notify_targets
+        slug[len("notify.") :] if slug.startswith("notify.") else slug for slug in notify_targets
     }
     registry = er.async_get(hass)
     for entity_id in media_player_targets:
@@ -173,9 +173,9 @@ def _profile_schema(
     else:
         fields[vol.Optional(CONF_NOTIFY_TARGET)] = notify_selector
     if media_player_default:
-        fields[
-            vol.Optional(CONF_MEDIA_PLAYER_TARGETS, default=media_player_default)
-        ] = media_player_selector
+        fields[vol.Optional(CONF_MEDIA_PLAYER_TARGETS, default=media_player_default)] = (
+            media_player_selector
+        )
     else:
         fields[vol.Optional(CONF_MEDIA_PLAYER_TARGETS)] = media_player_selector
     if tts_default:
@@ -183,7 +183,9 @@ def _profile_schema(
     else:
         fields[vol.Optional(CONF_TTS_ENGINE)] = tts_selector
     if announce_volume_default is not None:
-        fields[vol.Optional(CONF_ANNOUNCE_VOLUME, default=announce_volume_default)] = volume_selector
+        fields[vol.Optional(CONF_ANNOUNCE_VOLUME, default=announce_volume_default)] = (
+            volume_selector
+        )
     else:
         fields[vol.Optional(CONF_ANNOUNCE_VOLUME)] = volume_selector
     return vol.Schema(fields)
@@ -351,8 +353,7 @@ class ProgrammeTntFrOptionsFlow(config_entries.OptionsFlow):
                     profile[CONF_ANNOUNCE_VOLUME] = user_input[CONF_ANNOUNCE_VOLUME]
                 if editing_name is not None:
                     self._profiles = [
-                        profile if p["name"] == editing_name else p
-                        for p in self._profiles
+                        profile if p["name"] == editing_name else p for p in self._profiles
                     ]
                 else:
                     self._profiles.append(profile)
@@ -361,9 +362,7 @@ class ProgrammeTntFrOptionsFlow(config_entries.OptionsFlow):
 
         existing = None
         if editing_name is not None:
-            existing = next(
-                (p for p in self._profiles if p["name"] == editing_name), None
-            )
+            existing = next((p for p in self._profiles if p["name"] == editing_name), None)
 
         if errors and user_input is not None:
             name_default = user_input.get("name")
@@ -374,13 +373,9 @@ class ProgrammeTntFrOptionsFlow(config_entries.OptionsFlow):
         else:
             name_default = existing["name"] if existing else None
             notify_default = existing.get(CONF_NOTIFY_TARGET) if existing else None
-            media_player_default = (
-                existing.get(CONF_MEDIA_PLAYER_TARGETS) if existing else None
-            )
+            media_player_default = existing.get(CONF_MEDIA_PLAYER_TARGETS) if existing else None
             tts_default = existing.get(CONF_TTS_ENGINE) if existing else None
-            announce_volume_default = (
-                existing.get(CONF_ANNOUNCE_VOLUME) if existing else None
-            )
+            announce_volume_default = existing.get(CONF_ANNOUNCE_VOLUME) if existing else None
 
         return self.async_show_form(
             step_id="add_profile",
