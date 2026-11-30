@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -10,11 +9,8 @@ from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-
 from .const import DOMAIN, ALL_CHANNELS
 from .coordinator import ProgrammeTntFrCoordinator
-
-
 
 
 async def async_setup_entry(
@@ -27,14 +23,10 @@ async def async_setup_entry(
     )
 
 
-
-
 class ProgrammeTntFrSensor(CoordinatorEntity[ProgrammeTntFrCoordinator], SensorEntity):
     """Exposes the current / prime-time / late-night programmes of one TNT channel."""
 
-
     _attr_icon = "mdi:television-classic"
-
 
     def __init__(
         self,
@@ -53,22 +45,18 @@ class ProgrammeTntFrSensor(CoordinatorEntity[ProgrammeTntFrCoordinator], SensorE
             entry_type="service",
         )
 
-
     @property
     def _data(self) -> dict:
         return self.coordinator.data.get(self._channel_id, {})
-
 
     @property
     def native_value(self) -> str | None:
         current = self._data.get("current")
         return current.get("title") if current else None
 
-
     @property
     def entity_picture(self) -> str | None:
         return self._data.get("channel_icon")
-
 
     @property
     def extra_state_attributes(self) -> dict:
@@ -82,4 +70,3 @@ class ProgrammeTntFrSensor(CoordinatorEntity[ProgrammeTntFrCoordinator], SensorE
             "prime_time": data.get("prime_time"),
             "second_part": data.get("second_part"),
         }
-
