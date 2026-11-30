@@ -1,4 +1,5 @@
 """The Programme TNT FR integration."""
+
 from __future__ import annotations
 
 import logging
@@ -60,9 +61,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             "(fonctionnalite desactivee, le reste de l'integration n'est pas affecte)"
         )
 
-    channels = entry.options.get(
-        CONF_CHANNELS, entry.data.get(CONF_CHANNELS, DEFAULT_CHANNELS)
-    )
+    channels = entry.options.get(CONF_CHANNELS, entry.data.get(CONF_CHANNELS, DEFAULT_CHANNELS))
     if CONF_TMDB_API_KEY in entry.options:
         tmdb_api_key = entry.options[CONF_TMDB_API_KEY] or None
     else:
@@ -106,11 +105,7 @@ async def _async_register_card(hass: HomeAssistant) -> None:
         # against Lovelace's view/card-picker construction (see
         # _async_sync_lovelace_resource docstring below).
         await hass.http.async_register_static_paths(
-            [
-                StaticPathConfig(
-                    CARD_URL_PATH, str(www_dir / CARD_FILENAME), cache_headers=True
-                )
-            ]
+            [StaticPathConfig(CARD_URL_PATH, str(www_dir / CARD_FILENAME), cache_headers=True)]
         )
         hass.data[_CARD_REGISTERED_KEY] = True
 
@@ -177,9 +172,7 @@ async def _async_sync_lovelace_resource(hass: HomeAssistant, _now=None) -> None:
             None,
         )
         if existing is None:
-            await resources.async_create_item(
-                {"res_type": "module", "url": target_url}
-            )
+            await resources.async_create_item({"res_type": "module", "url": target_url})
         elif existing.get("url") != target_url:
             await resources.async_update_item(existing["id"], {"url": target_url})
     except Exception:  # noqa: BLE001
@@ -201,9 +194,7 @@ def _websocket_get_version(
     puisse detecter un decalage avec sa propre version embarquee et
     proposer un rechargement (cache navigateur perime apres mise a jour).
     """
-    connection.send_result(
-        msg["id"], {"version": CARD_VERSION, "channel_order": CHANNEL_ORDER}
-    )
+    connection.send_result(msg["id"], {"version": CARD_VERSION, "channel_order": CHANNEL_ORDER})
 
 
 @callback
