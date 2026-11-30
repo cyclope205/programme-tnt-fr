@@ -13,10 +13,9 @@ directly with plain positional args exercises the real handler body.
 
 from unittest.mock import MagicMock
 
-from custom_components.programme_tnt_fr.const import CONF_REMINDER_PROFILES, DOMAIN
+from custom_components.programme_tnt_fr.const import DOMAIN
 from custom_components.programme_tnt_fr.ws_api import (
     websocket_get_programmes,
-    websocket_get_reminder_profiles,
 )
 
 
