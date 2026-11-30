@@ -12,6 +12,7 @@ __new__ (same pattern as test_coordinator.py's _coordinator_with),
 bypassing __init__ since it needs a live Home Assistant instance just
 to open an aiohttp session these tests never use.
 """
+
 import asyncio
 from datetime import timedelta
 from unittest.mock import AsyncMock, MagicMock
@@ -23,8 +24,10 @@ from custom_components.programme_tnt_fr.coordinator import (
     ProgrammeTntFrCoordinator,
 )
 
+
 def run(coro):
     return asyncio.run(coro)
+
 
 def _coordinator():
     coordinator = ProgrammeTntFrCoordinator.__new__(ProgrammeTntFrCoordinator)
@@ -36,6 +39,7 @@ def _coordinator():
     coordinator._tmdb_own_key_recommended = True
     coordinator._tmdb_api_key = "test-key"
     return coordinator
+
 
 def _programme(start, stop, title):
     return Programme(
@@ -49,6 +53,7 @@ def _programme(start, stop, title):
         rating=None,
         date=None,
     )
+
 
 def test_backoff_delay_doubles_on_each_consecutive_failure():
     coordinator = _coordinator()
@@ -70,6 +75,7 @@ def test_backoff_delay_doubles_on_each_consecutive_failure():
     delay = coordinator._tmdb_retry_after[key] - dt_util.now()
     assert timedelta(minutes=19) < delay <= timedelta(minutes=20)
 
+
 def test_backoff_caps_at_240_minutes_after_enough_failures():
     coordinator = _coordinator()
     coordinator._lookup_tmdb_poster = AsyncMock(side_effect=Exception("boom"))
@@ -81,6 +87,7 @@ def test_backoff_caps_at_240_minutes_after_enough_failures():
     assert coordinator._tmdb_failure_counts[key] == 8
     delay = coordinator._tmdb_retry_after[key] - dt_util.now()
     assert timedelta(minutes=239) < delay <= timedelta(minutes=240)
+
 
 def test_backoff_resets_on_success_after_previous_failures():
     coordinator = _coordinator()
@@ -97,17 +104,14 @@ def test_backoff_resets_on_success_after_previous_failures():
     assert key not in coordinator._tmdb_retry_after
     assert coordinator._tmdb_poster_cache[key] is None
 
+
 def test_async_update_data_skips_title_still_within_backoff_window():
     now = dt_util.now()
     coordinator = _coordinator()
     coordinator._channels = ["TF1.fr"]
     coordinator._last_fetch = now
     coordinator._programmes_by_channel = {
-        "TF1.fr": [
-            _programme(
-                now - timedelta(minutes=30), now + timedelta(minutes=30), "En echec"
-            )
-        ]
+        "TF1.fr": [_programme(now - timedelta(minutes=30), now + timedelta(minutes=30), "En echec")]
     }
     coordinator._channels_meta = {}
     coordinator._tmdb_failure_counts = {("En echec", None, None): 3}
@@ -120,6 +124,7 @@ def test_async_update_data_skips_title_still_within_backoff_window():
     run(coordinator._async_update_data())
 
     hass.async_create_task.assert_not_called()
+
 
 def test_async_update_data_retries_title_once_backoff_window_elapsed():
     now = dt_util.now()
@@ -137,9 +142,7 @@ def test_async_update_data_retries_title_once_backoff_window_elapsed():
     }
     coordinator._channels_meta = {}
     coordinator._tmdb_failure_counts = {("Pret a reessayer", None, None): 3}
-    coordinator._tmdb_retry_after = {
-        ("Pret a reessayer", None, None): now - timedelta(minutes=1)
-    }
+    coordinator._tmdb_retry_after = {("Pret a reessayer", None, None): now - timedelta(minutes=1)}
 
     hass = MagicMock()
     hass.async_create_task = MagicMock()
