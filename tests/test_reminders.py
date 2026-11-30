@@ -10,6 +10,7 @@ patch out async_track_point_in_time for the tests that reach the actual
 timer-scheduling call - that HA helper needs a real event-loop-integrated
 hass object it would not get from a bare MagicMock.
 """
+
 import asyncio
 from datetime import timedelta
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -62,6 +63,7 @@ def run(coro):
 
 # --- _reminder_id ---------------------------------------------------------
 
+
 def test_reminder_id_is_deterministic():
     a = _reminder_id("TF1", "JT", "2026-09-06T20:00:00+02:00", 10, "Fred")
     b = _reminder_id("TF1", "JT", "2026-09-06T20:00:00+02:00", 10, "Fred")
@@ -82,6 +84,7 @@ def test_reminder_id_differs_per_minutes_before():
 
 
 # --- target resolution ------------------------------------------------
+
 
 def test_resolve_notify_targets_strips_notify_prefix():
     hass = _make_hass([_FakeConfigEntry(options={"notify_target": ["notify.mobile_app_iphone_fred"]})])
@@ -138,6 +141,7 @@ def test_resolve_targets_falls_back_to_global_when_profile_not_found():
 
 # --- _alexa_notify_slug -------------------------------------------------
 
+
 def test_alexa_notify_slug_returns_slug_for_alexa_media_device():
     hass = _make_hass([])
     # _alexa_notify_slug also gates on a real notify.<slug> service existing
@@ -172,6 +176,7 @@ def test_alexa_notify_slug_none_for_non_alexa_device():
 
 
 # --- async_handle_schedule validation ------------------------------------
+
 
 def test_schedule_rejects_when_no_target_configured():
     hass = _make_hass([_FakeConfigEntry()])
@@ -244,6 +249,7 @@ def test_schedule_success_saves_and_schedules_timer():
 
 # --- async_handle_cancel / async_handle_status ---------------------------
 
+
 def test_cancel_removes_stored_reminder_and_unsub():
     hass = _make_hass([])
     reminder_id = _reminder_id("TF1", "JT", "2026-09-06T20:00:00", 10, None)
@@ -281,6 +287,7 @@ def test_status_reports_which_delays_are_scheduled():
 
 
 # --- async_restore_pending -----------------------------------------------
+
 
 def test_restore_pending_drops_expired_reminders():
     past = (dt_util.now() - timedelta(hours=1)).isoformat()
