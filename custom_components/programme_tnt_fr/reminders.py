@@ -1,4 +1,5 @@
 """Scheduled 'notify me before it starts' reminders for Programme TNT FR."""
+
 from __future__ import annotations
 
 import asyncio
@@ -60,6 +61,7 @@ STATUS_SCHEMA = vol.Schema(
     }
 )
 
+
 def _reminder_id(
     channel_name: str,
     program_title: str,
@@ -77,6 +79,7 @@ def _reminder_id(
     """
     raw = f"{channel_name}|{program_title}|{start_time}|{minutes_before}|{profile_name or ''}"
     return hashlib.sha1(raw.encode("utf-8")).hexdigest()
+
 
 async def async_setup_reminders(hass: HomeAssistant) -> None:
     """Register the reminder services and restore pending reminders.
@@ -116,6 +119,7 @@ async def async_setup_reminders(hass: HomeAssistant) -> None:
             "le reste de l'integration n'est pas affecte)"
         )
 
+
 class _ReminderManager:
     def __init__(self, hass: HomeAssistant, store: Store) -> None:
         self._hass = hass
@@ -135,8 +139,7 @@ class _ReminderManager:
             if targets:
                 raw = list(targets) if isinstance(targets, list) else [targets]
                 return [
-                    slug[len("notify.") :] if slug.startswith("notify.") else slug
-                    for slug in raw
+                    slug[len("notify.") :] if slug.startswith("notify.") else slug for slug in raw
                 ]
         return []
 
@@ -218,8 +221,8 @@ class _ReminderManager:
         minutes_before = call.data["minutes_before"]
         profile_name = call.data.get("profile_name")
 
-        targets, media_player_targets, tts_engine, announce_volume = (
-            self._resolve_targets(profile_name)
+        targets, media_player_targets, tts_engine, announce_volume = self._resolve_targets(
+            profile_name
         )
         if not tts_engine:
             # Un media_player sans moteur TTS reste utilisable si
@@ -227,9 +230,7 @@ class _ReminderManager:
             # dans _async_notify, qui ne necessite aucun tts_engine) -
             # ne vider que les cibles qui en ont reellement besoin.
             media_player_targets = [
-                player
-                for player in media_player_targets
-                if self._alexa_notify_slug(player)
+                player for player in media_player_targets if self._alexa_notify_slug(player)
             ]
         if not targets and not media_player_targets:
             raise ServiceValidationError(
