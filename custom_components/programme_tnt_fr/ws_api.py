@@ -1,12 +1,18 @@
 """WebSocket API for the Programme TNT FR Guide TV card."""
+
 from __future__ import annotations
 
+
 import voluptuous as vol
+
 
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 
+
 from .const import CONF_REMINDER_PROFILES, DOMAIN
+
+
 
 
 @callback
@@ -14,6 +20,8 @@ def async_register_websocket_api(hass: HomeAssistant) -> None:
     """Register the programme_tnt_fr websocket commands."""
     websocket_api.async_register_command(hass, websocket_get_programmes)
     websocket_api.async_register_command(hass, websocket_get_reminder_profiles)
+
+
 
 
 @websocket_api.websocket_command(
@@ -37,6 +45,7 @@ def websocket_get_programmes(
     channels = msg["channels"]
     date_str = msg.get("date")
 
+
     programmes: dict[str, list[dict]] = {}
     for coordinator in hass.data.get(DOMAIN, {}).values():
         for channel_id in channels:
@@ -46,7 +55,10 @@ def websocket_get_programmes(
             if day_progs is not None:
                 programmes[channel_id] = day_progs
 
+
     connection.send_result(msg["id"], {"programmes": programmes})
+
+
 
 
 @websocket_api.websocket_command({vol.Required("type"): "programme_tnt_fr/reminder_profiles"})
@@ -67,4 +79,6 @@ def websocket_get_reminder_profiles(
             if name and name not in names:
                 names.append(name)
 
+
     connection.send_result(msg["id"], {"profiles": names})
+
