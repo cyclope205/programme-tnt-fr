@@ -6,6 +6,7 @@ category/title matching, which is exactly the logic that has caused real
 regressions in the past (French spelled-out numbers vs digits in v2.1.17,
 "Meteo" vs "Miss Meteo" false-positive matches fixed in v2.1.15).
 """
+
 from datetime import datetime, timedelta, timezone
 
 from custom_components.programme_tnt_fr.coordinator import (
@@ -91,9 +92,7 @@ def test_clean_search_query_extracts_reboot_year_marker():
 
 
 def test_clean_search_query_strips_season_suffix_without_parens():
-    cleaned, year = ProgrammeTntFrCoordinator._clean_search_query(
-        "In Flight S1 (1/6)"
-    )
+    cleaned, year = ProgrammeTntFrCoordinator._clean_search_query("In Flight S1 (1/6)")
     assert cleaned == "In Flight"
     assert year is None
 
@@ -130,12 +129,8 @@ def test_normalize_title_unifies_punctuation_separators():
 
 
 def test_normalize_title_unifies_dash_and_colon():
-    xmltv = ProgrammeTntFrCoordinator._normalize_title(
-        "Irish Celtic : le chemin des legendes"
-    )
-    tmdb = ProgrammeTntFrCoordinator._normalize_title(
-        "Irish Celtic - Le Chemin des Legendes"
-    )
+    xmltv = ProgrammeTntFrCoordinator._normalize_title("Irish Celtic : le chemin des legendes")
+    tmdb = ProgrammeTntFrCoordinator._normalize_title("Irish Celtic - Le Chemin des Legendes")
     assert xmltv == tmdb
 
 
@@ -150,12 +145,8 @@ def test_normalize_title_unifies_periods():
 def test_normalize_title_unifies_periods_in_initialism():
     # XMLTV "R.I.S. Police scientifique" vs TMDB "R.I.S, police scientifique"
     # - meme serie, ponctuation differente autour de l'initialisme.
-    xmltv = ProgrammeTntFrCoordinator._normalize_title(
-        "R.I.S. Police scientifique"
-    )
-    tmdb = ProgrammeTntFrCoordinator._normalize_title(
-        "R.I.S, police scientifique"
-    )
+    xmltv = ProgrammeTntFrCoordinator._normalize_title("R.I.S. Police scientifique")
+    tmdb = ProgrammeTntFrCoordinator._normalize_title("R.I.S, police scientifique")
     assert xmltv == tmdb
 
 
@@ -189,9 +180,10 @@ def test_normalize_title_leading_article_matches_across_sources():
 
 def test_normalize_title_does_not_strip_article_mid_title():
     # "le"/"la"/"les" ailleurs qu'en tete ne doivent pas etre touches.
-    assert ProgrammeTntFrCoordinator._normalize_title(
-        "L'amour est dans le pre"
-    ) == "amour est dans le pre"
+    assert (
+        ProgrammeTntFrCoordinator._normalize_title("L'amour est dans le pre")
+        == "amour est dans le pre"
+    )
 
 
 def test_normalize_title_strips_leading_english_article():
@@ -226,9 +218,7 @@ def test_clean_search_query_strips_n_degree_episode_marker():
 
 
 def test_clean_search_query_strips_dash_season_episode_code():
-    cleaned, year = ProgrammeTntFrCoordinator._clean_search_query(
-        "Zig & Sharko - S04E61"
-    )
+    cleaned, year = ProgrammeTntFrCoordinator._clean_search_query("Zig & Sharko - S04E61")
     assert cleaned == "Zig & Sharko"
     assert year is None
     cleaned2, _ = ProgrammeTntFrCoordinator._clean_search_query("Mr Bean - S04E14")
@@ -238,15 +228,11 @@ def test_clean_search_query_strips_dash_season_episode_code():
 def test_clean_search_query_dash_episode_code_does_not_affect_clean_titles():
     # Un titre avec un tiret qui ne ressemble pas a un code SxxEyy doit
     # rester intact.
-    assert ProgrammeTntFrCoordinator._clean_search_query("Spider-Man") == (
-        "Spider-Man", None
-    )
+    assert ProgrammeTntFrCoordinator._clean_search_query("Spider-Man") == ("Spider-Man", None)
 
 
 def test_clean_search_query_strips_spelled_out_saison_suffix():
-    cleaned, year = ProgrammeTntFrCoordinator._clean_search_query(
-        "Planete chefs - Saison 1"
-    )
+    cleaned, year = ProgrammeTntFrCoordinator._clean_search_query("Planete chefs - Saison 1")
     assert cleaned == "Planete chefs"
     assert year is None
 
@@ -281,17 +267,18 @@ def test_clean_search_query_strips_cumulative_episode_numbering():
 
 
 def test_truncate_at_first_separator_strips_descriptive_tagline():
-    assert ProgrammeTntFrCoordinator._truncate_at_first_separator(
-        "Nomade des mers, les escales de l'innovation"
-    ) == "Nomade des mers"
+    assert (
+        ProgrammeTntFrCoordinator._truncate_at_first_separator(
+            "Nomade des mers, les escales de l'innovation"
+        )
+        == "Nomade des mers"
+    )
 
 
 def test_truncate_at_first_separator_protects_short_titles():
     # "Amour" seul avant la virgule : pas assez specifique, on ne tronque
     # pas (la virgule fait partie du vrai titre "Amour, gloire et beaute").
-    assert ProgrammeTntFrCoordinator._truncate_at_first_separator(
-        "Amour, gloire et beaute"
-    ) is None
+    assert ProgrammeTntFrCoordinator._truncate_at_first_separator("Amour, gloire et beaute") is None
 
 
 def test_truncate_at_first_separator_no_separator_returns_none():
@@ -316,7 +303,6 @@ def test_clean_search_query_strips_directors_cut_qualifier():
     assert year is None
 
 
-
 def test_normalize_title_unifies_ampersand_and_et_xmltv_side():
     # XMLTV "Superman et Lo\u00efs" vs TMDB "Superman & Lo\u00efs" -
     # verifie sur une vraie fiche TMDB.
@@ -328,24 +314,17 @@ def test_normalize_title_unifies_ampersand_and_et_xmltv_side():
 def test_normalize_title_unifies_ampersand_and_et_tmdb_side():
     # Cas inverse : XMLTV utilise "&", TMDB "et" (ex: "Tom & Jerry et le
     # haricot geant" vs "Tom et Jerry et le haricot geant").
-    xmltv = ProgrammeTntFrCoordinator._normalize_title(
-        "Tom & Jerry et le haricot g\u00e9ant"
-    )
-    tmdb = ProgrammeTntFrCoordinator._normalize_title(
-        "Tom et Jerry et le haricot g\u00e9ant"
-    )
+    xmltv = ProgrammeTntFrCoordinator._normalize_title("Tom & Jerry et le haricot g\u00e9ant")
+    tmdb = ProgrammeTntFrCoordinator._normalize_title("Tom et Jerry et le haricot g\u00e9ant")
     assert xmltv == tmdb
 
 
 def test_normalize_title_unifies_slash_separator():
     # XMLTV "Superman / Batman : Apocalypse" vs TMDB
     # "Superman/Batman: Apocalypse" - verifie sur une vraie fiche TMDB.
-    xmltv = ProgrammeTntFrCoordinator._normalize_title(
-        "Superman / Batman : Apocalypse"
-    )
+    xmltv = ProgrammeTntFrCoordinator._normalize_title("Superman / Batman : Apocalypse")
     tmdb = ProgrammeTntFrCoordinator._normalize_title("Superman/Batman: Apocalypse")
     assert xmltv == tmdb
-
 
 
 def test_clean_search_query_strips_descriptive_subtitle_before_number_marker():
@@ -371,7 +350,6 @@ def test_clean_search_query_strips_subtitle_marker_does_not_break_cumulative():
     assert year is None
 
 
-
 def test_normalize_title_unifies_curly_and_straight_apostrophe():
     # XMLTV "Le combat d'Alice" (apostrophe droite) vs TMDB
     # "Le combat d’Alice" (apostrophe courbe typographique) - verifie
@@ -379,7 +357,6 @@ def test_normalize_title_unifies_curly_and_straight_apostrophe():
     xmltv = ProgrammeTntFrCoordinator._normalize_title("Le combat d'Alice")
     tmdb = ProgrammeTntFrCoordinator._normalize_title("Le combat d’Alice")
     assert xmltv == tmdb
-
 
 
 def test_build_tmdb_match_extracts_rating_and_votes():
@@ -405,9 +382,7 @@ def test_build_tmdb_match_defaults_missing_rating_and_votes_to_zero():
     # renvoyer None (l'automatisation HA doit pouvoir comparer sans erreur).
     result = {"id": 42, "poster_path": "/xyz.jpg"}
     match = ProgrammeTntFrCoordinator._build_tmdb_match(result, "tv")
-    assert match == TmdbMatch(
-        poster="/xyz.jpg", tmdb_id=42, media_type="tv", rating=0, votes=0
-    )
+    assert match == TmdbMatch(poster="/xyz.jpg", tmdb_id=42, media_type="tv", rating=0, votes=0)
 
 
 def test_build_tmdb_match_preserves_media_type():
@@ -747,9 +722,7 @@ def test_pick_slots_empty_programme_list_returns_all_none():
 
 
 def test_pick_slots_unknown_channel_returns_all_none():
-    coordinator = _coordinator_with(
-        [_programme(_dt(10, 21, 15), _dt(10, 22, 0), "X")]
-    )
+    coordinator = _coordinator_with([_programme(_dt(10, 21, 15), _dt(10, 22, 0), "X")])
     current, _, prime_time, second_part = coordinator._pick_slots(
         "UnknownChannel.fr", _dt(10, 20, 0)
     )
@@ -765,6 +738,7 @@ def test_pick_slots_unknown_channel_returns_all_none():
 # 1%->10% after a few weeks).
 # ---------------------------------------------------------------------------
 
+
 def test_prune_tmdb_cache_removes_titles_no_longer_in_programmes():
     progs = [_programme(_dt(10, 20, 0), _dt(10, 21, 0), "Toujours la")]
     coordinator = _coordinator_with(progs)
@@ -779,6 +753,7 @@ def test_prune_tmdb_cache_removes_titles_no_longer_in_programmes():
     coordinator._prune_tmdb_cache()
     assert set(coordinator._tmdb_poster_cache.keys()) == {("Toujours la", None, None)}
 
+
 def test_prune_tmdb_cache_keeps_none_matches_for_still_present_titles():
     # None est une valeur de cache valide (echec de recherche TMDB deja
     # tente) : un titre toujours present ne doit pas etre retire meme si
@@ -789,11 +764,13 @@ def test_prune_tmdb_cache_keeps_none_matches_for_still_present_titles():
     coordinator._prune_tmdb_cache()
     assert coordinator._tmdb_poster_cache == {("Titre sans poster", None, None): None}
 
+
 def test_prune_tmdb_cache_empty_programmes_clears_entire_cache():
     coordinator = _coordinator_with([])
     coordinator._tmdb_poster_cache = {"Ancien titre": None}
     coordinator._prune_tmdb_cache()
     assert coordinator._tmdb_poster_cache == {}
+
 
 def test_prune_tmdb_cache_noop_when_nothing_stale():
     progs = [_programme(_dt(10, 20, 0), _dt(10, 21, 0), "Present")]
