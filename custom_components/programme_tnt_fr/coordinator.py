@@ -1,4 +1,5 @@
 """Data update coordinator for the Programme TNT FR integration."""
+
 from __future__ import annotations
 
 import asyncio
@@ -44,9 +45,7 @@ _LOGGER = logging.getLogger(__name__)
 _EPISODE_SUFFIX_RE = re.compile(
     r"\s*\([^()]*\)\s*S\d{1,2}\s*(?:\(\d+/\d+\)|\(n°\d+\))\s*$", re.IGNORECASE
 )
-_SEASON_SUFFIX_RE = re.compile(
-    r"\s*S\d{1,2}\s*(?:\(\d+/\d+\)|\(n°\d+\))\s*$", re.IGNORECASE
-)
+_SEASON_SUFFIX_RE = re.compile(r"\s*S\d{1,2}\s*(?:\(\d+/\d+\)|\(n°\d+\))\s*$", re.IGNORECASE)
 # Autre format d'episode rencontre sur le flux (ex: "Zig & Sharko - S04E61",
 # "Mr Bean - S04E14") : code saison+episode colle, precede d'un tiret, sans
 # parentheses ni fraction.
@@ -283,9 +282,8 @@ class ProgrammeTntFrCoordinator(DataUpdateCoordinator):
 
     async def _async_update_data(self) -> dict:
         now = dt_util.now()
-        need_fetch = (
-            self._last_fetch is None
-            or (now - self._last_fetch) >= timedelta(minutes=FETCH_MIN_INTERVAL_MINUTES)
+        need_fetch = self._last_fetch is None or (now - self._last_fetch) >= timedelta(
+            minutes=FETCH_MIN_INTERVAL_MINUTES
         )
         if need_fetch:
             try:
@@ -293,19 +291,14 @@ class ProgrammeTntFrCoordinator(DataUpdateCoordinator):
                 self._last_fetch = now
             except Exception as err:  # noqa: BLE001
                 if not self._programmes_by_channel:
-                    raise UpdateFailed(
-                        f"Impossible de recuperer le flux XMLTV: {err}"
-                    ) from err
+                    raise UpdateFailed(f"Impossible de recuperer le flux XMLTV: {err}") from err
                 _LOGGER.warning(
                     "Echec du rafraichissement du flux XMLTV, utilisation du cache: %s",
                     err,
                 )
             self._prune_tmdb_cache()
 
-        picks = {
-            channel_id: self._pick_slots(channel_id, now)
-            for channel_id in self._channels
-        }
+        picks = {channel_id: self._pick_slots(channel_id, now) for channel_id in self._channels}
 
         if self._tmdb_api_key:
             # La valeur associe la categorie XMLTV (pour choisir film vs
@@ -469,9 +462,7 @@ class ProgrammeTntFrCoordinator(DataUpdateCoordinator):
                     fail_count = self._tmdb_failure_counts.get(key, 0) + 1
                     self._tmdb_failure_counts[key] = fail_count
                     backoff_minutes = min(5 * (2 ** min(fail_count - 1, 6)), 240)
-                    self._tmdb_retry_after[key] = dt_util.now() + timedelta(
-                        minutes=backoff_minutes
-                    )
+                    self._tmdb_retry_after[key] = dt_util.now() + timedelta(minutes=backoff_minutes)
                     _LOGGER.debug(
                         "Recherche TMDB reportee pour %s (erreur temporaire, "
                         "nouvelle tentative dans %s min): %s",
@@ -500,10 +491,7 @@ class ProgrammeTntFrCoordinator(DataUpdateCoordinator):
                 self._tmdb_poster_cache[(title, category, date)] = match
 
         await asyncio.gather(
-            *(
-                _resolve_one(title, category, date)
-                for (title, category, date) in title_categories
-            )
+            *(_resolve_one(title, category, date) for (title, category, date) in title_categories)
         )
 
     async def _lookup_tmdb_poster(
@@ -844,9 +832,7 @@ class ProgrammeTntFrCoordinator(DataUpdateCoordinator):
         normalized = "".join(ch for ch in normalized if unicodedata.category(ch) != "Mn")
         normalized = normalized.lower().strip()
         normalized = (
-            normalized.replace("dix-sept", "17")
-            .replace("dix-huit", "18")
-            .replace("dix-neuf", "19")
+            normalized.replace("dix-sept", "17").replace("dix-huit", "18").replace("dix-neuf", "19")
         )
         # XMLTV et TMDB ne separent pas titre/sous-titre avec la meme
         # ponctuation pour le meme programme (ex: XMLTV "Sisteron : citadelle
@@ -938,7 +924,9 @@ class ProgrammeTntFrCoordinator(DataUpdateCoordinator):
                             category=category_el.text if category_el is not None else None,
                             icon=icon_el.get("src") if icon_el is not None else None,
                             rating=rating_el.text if rating_el is not None else None,
-                            date=date_el.text.strip() if date_el is not None and date_el.text else None,
+                            date=date_el.text.strip()
+                            if date_el is not None and date_el.text
+                            else None,
                         )
                         programmes.setdefault(channel_id, []).append(item)
                 elem.clear()
@@ -1024,9 +1012,7 @@ class ProgrammeTntFrCoordinator(DataUpdateCoordinator):
         else:
             now = dt_util.now()
             broadcast_day = (
-                (now - timedelta(days=1)).date()
-                if now.time() < DAY_RESET
-                else now.date()
+                (now - timedelta(days=1)).date() if now.time() < DAY_RESET else now.date()
             )
 
         day_start = datetime.combine(broadcast_day, DAY_RESET, tzinfo=tzinfo)
