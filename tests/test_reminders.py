@@ -87,7 +87,9 @@ def test_reminder_id_differs_per_minutes_before():
 
 
 def test_resolve_notify_targets_strips_notify_prefix():
-    hass = _make_hass([_FakeConfigEntry(options={"notify_target": ["notify.mobile_app_iphone_fred"]})])
+    hass = _make_hass(
+        [_FakeConfigEntry(options={"notify_target": ["notify.mobile_app_iphone_fred"]})]
+    )
     manager = _ReminderManager(hass, _FakeStore())
     assert manager._resolve_notify_targets() == ["mobile_app_iphone_fred"]
 
@@ -99,9 +101,9 @@ def test_resolve_notify_targets_empty_when_none_configured():
 
 
 def test_find_profile_matches_by_name():
-    hass = _make_hass([
-        _FakeConfigEntry(options={"reminder_profiles": [{"name": "Fred"}, {"name": "Ginie"}]})
-    ])
+    hass = _make_hass(
+        [_FakeConfigEntry(options={"reminder_profiles": [{"name": "Fred"}, {"name": "Ginie"}]})]
+    )
     manager = _ReminderManager(hass, _FakeStore())
     assert manager._find_profile("Ginie") == {"name": "Ginie"}
     assert manager._find_profile("Unknown") is None
@@ -109,16 +111,22 @@ def test_find_profile_matches_by_name():
 
 
 def test_resolve_targets_uses_profile_when_found():
-    hass = _make_hass([
-        _FakeConfigEntry(options={
-            "reminder_profiles": [{
-                "name": "Fred",
-                "notify_target": ["notify.mobile_app_iphone_fred"],
-                "media_player_targets": ["media_player.echo_salon"],
-                "tts_engine": "tts.piper",
-            }]
-        })
-    ])
+    hass = _make_hass(
+        [
+            _FakeConfigEntry(
+                options={
+                    "reminder_profiles": [
+                        {
+                            "name": "Fred",
+                            "notify_target": ["notify.mobile_app_iphone_fred"],
+                            "media_player_targets": ["media_player.echo_salon"],
+                            "tts_engine": "tts.piper",
+                        }
+                    ]
+                }
+            )
+        ]
+    )
     manager = _ReminderManager(hass, _FakeStore())
     targets, media_targets, tts, volume = manager._resolve_targets("Fred")
     assert targets == ["mobile_app_iphone_fred"]
@@ -128,9 +136,9 @@ def test_resolve_targets_uses_profile_when_found():
 
 
 def test_resolve_targets_falls_back_to_global_when_profile_not_found():
-    hass = _make_hass([
-        _FakeConfigEntry(options={"notify_target": ["notify.mobile_app_iphone_fred"]})
-    ])
+    hass = _make_hass(
+        [_FakeConfigEntry(options={"notify_target": ["notify.mobile_app_iphone_fred"]})]
+    )
     manager = _ReminderManager(hass, _FakeStore())
     targets, media_targets, tts, volume = manager._resolve_targets("Unknown")
     assert targets == ["mobile_app_iphone_fred"]
@@ -181,60 +189,68 @@ def test_alexa_notify_slug_none_for_non_alexa_device():
 def test_schedule_rejects_when_no_target_configured():
     hass = _make_hass([_FakeConfigEntry()])
     manager = _ReminderManager(hass, _FakeStore())
-    call = _FakeCall({
-        "channel_name": "TF1",
-        "program_title": "JT",
-        "start_time": (dt_util.now() + timedelta(hours=1)).isoformat(),
-        "minutes_before": 10,
-    })
+    call = _FakeCall(
+        {
+            "channel_name": "TF1",
+            "program_title": "JT",
+            "start_time": (dt_util.now() + timedelta(hours=1)).isoformat(),
+            "minutes_before": 10,
+        }
+    )
     with pytest.raises(ServiceValidationError):
         run(manager.async_handle_schedule(call))
 
 
 def test_schedule_rejects_invalid_start_time():
-    hass = _make_hass([
-        _FakeConfigEntry(options={"notify_target": ["notify.mobile_app_iphone_fred"]})
-    ])
+    hass = _make_hass(
+        [_FakeConfigEntry(options={"notify_target": ["notify.mobile_app_iphone_fred"]})]
+    )
     manager = _ReminderManager(hass, _FakeStore())
-    call = _FakeCall({
-        "channel_name": "TF1",
-        "program_title": "JT",
-        "start_time": "not-a-date",
-        "minutes_before": 10,
-    })
+    call = _FakeCall(
+        {
+            "channel_name": "TF1",
+            "program_title": "JT",
+            "start_time": "not-a-date",
+            "minutes_before": 10,
+        }
+    )
     with pytest.raises(ServiceValidationError):
         run(manager.async_handle_schedule(call))
 
 
 def test_schedule_rejects_when_too_late():
-    hass = _make_hass([
-        _FakeConfigEntry(options={"notify_target": ["notify.mobile_app_iphone_fred"]})
-    ])
+    hass = _make_hass(
+        [_FakeConfigEntry(options={"notify_target": ["notify.mobile_app_iphone_fred"]})]
+    )
     manager = _ReminderManager(hass, _FakeStore())
-    call = _FakeCall({
-        "channel_name": "TF1",
-        "program_title": "JT",
-        # Starts in 5 minutes, but a 10-minute reminder would need to fire
-        # 5 minutes in the past - must be rejected.
-        "start_time": (dt_util.now() + timedelta(minutes=5)).isoformat(),
-        "minutes_before": 10,
-    })
+    call = _FakeCall(
+        {
+            "channel_name": "TF1",
+            "program_title": "JT",
+            # Starts in 5 minutes, but a 10-minute reminder would need to fire
+            # 5 minutes in the past - must be rejected.
+            "start_time": (dt_util.now() + timedelta(minutes=5)).isoformat(),
+            "minutes_before": 10,
+        }
+    )
     with pytest.raises(ServiceValidationError):
         run(manager.async_handle_schedule(call))
 
 
 def test_schedule_success_saves_and_schedules_timer():
-    hass = _make_hass([
-        _FakeConfigEntry(options={"notify_target": ["notify.mobile_app_iphone_fred"]})
-    ])
+    hass = _make_hass(
+        [_FakeConfigEntry(options={"notify_target": ["notify.mobile_app_iphone_fred"]})]
+    )
     store = _FakeStore()
     manager = _ReminderManager(hass, store)
-    call = _FakeCall({
-        "channel_name": "TF1",
-        "program_title": "JT",
-        "start_time": (dt_util.now() + timedelta(hours=1)).isoformat(),
-        "minutes_before": 10,
-    })
+    call = _FakeCall(
+        {
+            "channel_name": "TF1",
+            "program_title": "JT",
+            "start_time": (dt_util.now() + timedelta(hours=1)).isoformat(),
+            "minutes_before": 10,
+        }
+    )
 
     with patch("custom_components.programme_tnt_fr.reminders.async_track_point_in_time") as track:
         track.return_value = MagicMock()
@@ -257,12 +273,14 @@ def test_cancel_removes_stored_reminder_and_unsub():
     hass.data[_UNSUB_KEY] = {reminder_id: unsub}
     store = _FakeStore({"reminders": [{"id": reminder_id, "channel_name": "TF1"}]})
     manager = _ReminderManager(hass, store)
-    call = _FakeCall({
-        "channel_name": "TF1",
-        "program_title": "JT",
-        "start_time": "2026-09-06T20:00:00",
-        "minutes_before": 10,
-    })
+    call = _FakeCall(
+        {
+            "channel_name": "TF1",
+            "program_title": "JT",
+            "start_time": "2026-09-06T20:00:00",
+            "minutes_before": 10,
+        }
+    )
 
     run(manager.async_handle_cancel(call))
 
@@ -275,11 +293,13 @@ def test_status_reports_which_delays_are_scheduled():
     hass = _make_hass([])
     store = _FakeStore({"reminders": [{"id": reminder_id_10}]})
     manager = _ReminderManager(hass, store)
-    call = _FakeCall({
-        "channel_name": "TF1",
-        "program_title": "JT",
-        "start_time": "2026-09-06T20:00:00",
-    })
+    call = _FakeCall(
+        {
+            "channel_name": "TF1",
+            "program_title": "JT",
+            "start_time": "2026-09-06T20:00:00",
+        }
+    )
 
     result = run(manager.async_handle_status(call))
 
@@ -292,12 +312,14 @@ def test_status_reports_which_delays_are_scheduled():
 def test_restore_pending_drops_expired_reminders():
     past = (dt_util.now() - timedelta(hours=1)).isoformat()
     future = (dt_util.now() + timedelta(hours=1)).isoformat()
-    store = _FakeStore({
-        "reminders": [
-            {"id": "expired", "fire_time": past},
-            {"id": "still_pending", "fire_time": future},
-        ]
-    })
+    store = _FakeStore(
+        {
+            "reminders": [
+                {"id": "expired", "fire_time": past},
+                {"id": "still_pending", "fire_time": future},
+            ]
+        }
+    )
     hass = _make_hass([])
     manager = _ReminderManager(hass, store)
 
