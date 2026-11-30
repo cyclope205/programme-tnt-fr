@@ -77,4 +77,3 @@ def test_notify_media_player_conflict_false_for_different_devices():
         )
 
     assert conflict is False
-
