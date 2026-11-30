@@ -77,3 +77,7 @@ def test_websocket_get_programmes_no_coordinators_returns_empty():
     hass.data = {}
     connection = _fake_connection()
     msg = {"id": 7, "channels": ["tf1"]}
+
+    websocket_get_programmes(hass, connection, msg)
+
+    connection.send_result.assert_called_once_with(7, {"programmes": {}})
