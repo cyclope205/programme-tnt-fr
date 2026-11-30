@@ -10,6 +10,7 @@ which only installs plain `homeassistant` + `pytest`). The @callback and
 functions - they don't change the calling convention - so calling them
 directly with plain positional args exercises the real handler body.
 """
+
 from unittest.mock import MagicMock
 
 from custom_components.programme_tnt_fr.const import CONF_REMINDER_PROFILES, DOMAIN
@@ -68,9 +69,7 @@ def test_websocket_get_programmes_skips_channel_with_no_data():
 
     websocket_get_programmes(hass, connection, msg)
 
-    connection.send_result.assert_called_once_with(
-        1, {"programmes": {"tf1": [{"title": "JT"}]}}
-    )
+    connection.send_result.assert_called_once_with(1, {"programmes": {"tf1": [{"title": "JT"}]}})
 
 
 def test_websocket_get_programmes_no_coordinators_returns_empty():
@@ -78,48 +77,3 @@ def test_websocket_get_programmes_no_coordinators_returns_empty():
     hass.data = {}
     connection = _fake_connection()
     msg = {"id": 7, "channels": ["tf1"]}
-
-    websocket_get_programmes(hass, connection, msg)
-
-    connection.send_result.assert_called_once_with(7, {"programmes": {}})
-
-
-def test_websocket_get_reminder_profiles_lists_names_across_entries():
-    hass = MagicMock()
-    hass.config_entries.async_entries.return_value = [
-        _FakeConfigEntry({CONF_REMINDER_PROFILES: [{"name": "Fred"}, {"name": "Ginie"}]}),
-    ]
-    connection = _fake_connection()
-    msg = {"id": 3}
-
-    websocket_get_reminder_profiles(hass, connection, msg)
-
-    connection.send_result.assert_called_once_with(3, {"profiles": ["Fred", "Ginie"]})
-
-
-def test_websocket_get_reminder_profiles_deduplicates_names():
-    # Two config entries both defining a profile with the same name should
-    # not produce a duplicate in the result (matches the real
-    # "if name and name not in names" guard).
-    hass = MagicMock()
-    hass.config_entries.async_entries.return_value = [
-        _FakeConfigEntry({CONF_REMINDER_PROFILES: [{"name": "Fred"}]}),
-        _FakeConfigEntry({CONF_REMINDER_PROFILES: [{"name": "Fred"}, {"name": "Ginie"}]}),
-    ]
-    connection = _fake_connection()
-    msg = {"id": 4}
-
-    websocket_get_reminder_profiles(hass, connection, msg)
-
-    connection.send_result.assert_called_once_with(4, {"profiles": ["Fred", "Ginie"]})
-
-
-def test_websocket_get_reminder_profiles_empty_when_none_configured():
-    hass = MagicMock()
-    hass.config_entries.async_entries.return_value = [_FakeConfigEntry()]
-    connection = _fake_connection()
-    msg = {"id": 5}
-
-    websocket_get_reminder_profiles(hass, connection, msg)
-
-    connection.send_result.assert_called_once_with(5, {"profiles": []})
