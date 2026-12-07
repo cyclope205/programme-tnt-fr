@@ -125,6 +125,22 @@ class _ReminderManager:
         self._hass = hass
         self._store = store
         self._store_lock = asyncio.Lock()
+        # Par media_player : volume d'origine ("baseline") et nombre
+        # d'annonces en cours ("pending"), pour que des rappels simultanes ne
+        # prennent pas le volume d'annonce deja applique pour le volume
+        # d'origine.
+        self._volume_tracking: dict[str, dict] = {}
+
+    def _begin_announce_volume(self, player: str) -> float | None:
+        """Enregistre le debut d'une annonce et renvoie le volume d'origine."""
+        entry = self._volume_tracking.get(player)
+        if entry is not None and entry["pending"] > 0:
+            entry["pending"] += 1
+            return entry["baseline"]
+        state = self._hass.states.get(player)
+        baseline = state.attributes.get("volume_level") if state is not None else None
+        self._volume_tracking[player] = {"baseline": baseline, "pending": 1}
+        return baseline
 
     def _resolve_notify_targets(self) -> list[str]:
         """Notify service slugs (e.g. "mobile_app_iphone_fred") to call directly.
@@ -241,6 +257,11 @@ class _ReminderManager:
         start_time = dt_util.parse_datetime(start_time_raw)
         if start_time is None:
             raise ServiceValidationError("Heure de debut de programme invalide.")
+        if start_time.tzinfo is None:
+            raise ServiceValidationError(
+                "Heure de debut de programme invalide : le fuseau horaire est "
+                "manquant (ex. 2026-12-07T21:00:00+01:00)."
+            )
 
         fire_time = start_time - timedelta(minutes=minutes_before)
         if fire_time <= dt_util.now():
@@ -392,9 +413,7 @@ class _ReminderManager:
         for player in media_player_targets:
             previous_volume = None
             if announce_volume is not None:
-                state = self._hass.states.get(player)
-                if state is not None:
-                    previous_volume = state.attributes.get("volume_level")
+                previous_volume = self._begin_announce_volume(player)
                 try:
                     await self._hass.services.async_call(
                         "media_player",
@@ -425,7 +444,9 @@ class _ReminderManager:
                         reminder["program_title"],
                         player,
                     )
-                await self._restore_announce_volume(player, previous_volume, message)
+                await self._restore_announce_volume(
+                    player, previous_volume, message, tracked=announce_volume is not None
+                )
                 continue
             if not tts_engine:
                 _LOGGER.warning(
@@ -433,7 +454,9 @@ class _ReminderManager:
                     reminder["program_title"],
                     player,
                 )
-                await self._restore_announce_volume(player, previous_volume, message)
+                await self._restore_announce_volume(
+                    player, previous_volume, message, tracked=announce_volume is not None
+                )
                 continue
             try:
                 await self._hass.services.async_call(
@@ -448,29 +471,48 @@ class _ReminderManager:
                     reminder["program_title"],
                     player,
                 )
-            await self._restore_announce_volume(player, previous_volume, message)
+            await self._restore_announce_volume(
+                player, previous_volume, message, tracked=announce_volume is not None
+            )
 
     async def _restore_announce_volume(
-        self, player: str, previous_volume: float | None, message: str
+        self,
+        player: str,
+        previous_volume: float | None,
+        message: str,
+        tracked: bool = False,
     ) -> None:
-        """Attend approximativement la fin de l'annonce puis restaure le volume."""
-        if previous_volume is None:
-            return
-        words = max(1, len(message.split()))
-        delay = min(30.0, max(2.5, words / 2.5 + 1.5))
-        await asyncio.sleep(delay)
+        """Attend approximativement la fin de l'annonce puis restaure le volume.
+
+        Quand plusieurs annonces se chevauchent sur un meme media_player
+        (``tracked``), seule la derniere restaure le volume d'origine.
+        """
+        entry = self._volume_tracking.get(player) if tracked else None
         try:
-            await self._hass.services.async_call(
-                "media_player",
-                "volume_set",
-                {"volume_level": previous_volume},
-                target={"entity_id": player},
-            )
-        except Exception:  # noqa: BLE001
-            _LOGGER.exception(
-                "Echec de la restauration du volume pour %s",
-                player,
-            )
+            if previous_volume is None:
+                return
+            words = max(1, len(message.split()))
+            delay = min(30.0, max(2.5, words / 2.5 + 1.5))
+            await asyncio.sleep(delay)
+            if entry is not None and entry["pending"] > 1:
+                return
+            try:
+                await self._hass.services.async_call(
+                    "media_player",
+                    "volume_set",
+                    {"volume_level": previous_volume},
+                    target={"entity_id": player},
+                )
+            except Exception:  # noqa: BLE001
+                _LOGGER.exception(
+                    "Echec de la restauration du volume pour %s",
+                    player,
+                )
+        finally:
+            if entry is not None:
+                entry["pending"] -= 1
+                if entry["pending"] <= 0 and self._volume_tracking.get(player) is entry:
+                    del self._volume_tracking[player]
 
     async def _async_save(self, reminder: dict) -> None:
         async with self._store_lock:

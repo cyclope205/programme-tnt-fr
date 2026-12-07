@@ -859,8 +859,12 @@ class ProgrammeTntFrCoordinator(DataUpdateCoordinator):
             _LOGGER.debug("Flux XMLTV inchange depuis le dernier telechargement")
             return
         resp.raise_for_status()
-        self._etag = resp.headers.get("ETag")
-        self._last_modified = resp.headers.get("Last-Modified")
+        # Les validateurs ne sont memorises qu'une fois la lecture ET le
+        # parsing reussis (voir plus bas) : sinon un echec intermediaire
+        # rendrait la requete suivante conditionnelle (304) alors que le cache
+        # n'a pas ete mis a jour.
+        new_etag = resp.headers.get("ETag")
+        new_last_modified = resp.headers.get("Last-Modified")
         raw = await resp.read()
 
         # Le flux complet (xmltv_fr.xml) pese plusieurs dizaines de Mo : le
@@ -874,6 +878,8 @@ class ProgrammeTntFrCoordinator(DataUpdateCoordinator):
 
         self._programmes_by_channel = programmes
         self._channels_meta = channels_meta
+        self._etag = new_etag
+        self._last_modified = new_last_modified
 
     @staticmethod
     def _parse_xmltv_bytes(
