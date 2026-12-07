@@ -78,7 +78,7 @@ def _reminder_id(
     delay don't collide into a single stored reminder.
     """
     raw = f"{channel_name}|{program_title}|{start_time}|{minutes_before}|{profile_name or ''}"
-    return hashlib.sha1(raw.encode("utf-8")).hexdigest()
+    return hashlib.sha1(raw.encode("utf-8"), usedforsecurity=False).hexdigest()
 
 
 async def async_setup_reminders(hass: HomeAssistant) -> None:

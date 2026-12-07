@@ -70,6 +70,17 @@ def test_reminder_id_is_deterministic():
     assert a == b
 
 
+def test_reminder_id_keeps_legacy_sha1_value():
+    # Stored reminders are matched by this id: it must stay the plain SHA-1
+    # hex digest of the joined fields (usedforsecurity=False must not change it).
+    import hashlib
+
+    raw = "TF1|JT|2026-09-06T20:00:00+02:00|10|Fred"
+    assert _reminder_id("TF1", "JT", "2026-09-06T20:00:00+02:00", 10, "Fred") == (
+        hashlib.sha1(raw.encode("utf-8")).hexdigest()
+    )
+
+
 def test_reminder_id_differs_per_profile():
     # Two profiles scheduling the same program/delay must not collide.
     fred = _reminder_id("TF1", "JT", "2026-09-06T20:00:00+02:00", 10, "Fred")
