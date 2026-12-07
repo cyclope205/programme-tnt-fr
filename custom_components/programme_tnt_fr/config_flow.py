@@ -259,10 +259,12 @@ class ProgrammeTntFrOptionsFlow(config_entries.OptionsFlow):
             if not channels:
                 errors["base"] = "no_channels"
             else:
-                data: dict = {
-                    CONF_CHANNELS: channels,
-                    CONF_REMINDER_PROFILES: self._profiles,
-                }
+                # Part des options existantes (comme _save_profiles) pour ne pas
+                # perdre les autres reglages (notify_target, media_player_targets,
+                # tts_engine, announce_volume...) relus par reminders.py.
+                data: dict = dict(self._config_entry.options)
+                data[CONF_CHANNELS] = channels
+                data[CONF_REMINDER_PROFILES] = self._profiles
                 data[CONF_TMDB_API_KEY] = user_input.get(CONF_TMDB_API_KEY) or ""
                 return self.async_create_entry(title="", data=data)
 
