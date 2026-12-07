@@ -6,7 +6,11 @@
 "description": "Choose the French TNT channels to follow.",
 "data": {
 "channels_france": "French channels",
-"channels_belgique": "Belgian channels"
+"channels_belgique": "Belgian channels",
+"tmdb_api_key": "Personal TMDB API key (optional: a shared key is already included for posters, only fill this in to use your own)",
+"notify_target": "Device to notify before a programme (optional)",
+"media_player_targets": "Speakers/TV to announce on (optional)",
+"tts_engine": "Text-to-speech engine to use (optional)"
 }
 }
 },
@@ -30,7 +34,11 @@
 "description": "Change the list of TNT channels to follow.",
 "data": {
 "channels_france": "French channels",
-"channels_belgique": "Belgian channels"
+"channels_belgique": "Belgian channels",
+"tmdb_api_key": "Personal TMDB API key (optional: a shared key is already included for posters, only fill this in to use your own)",
+"notify_target": "Device to notify before a programme (optional)",
+"media_player_targets": "Speakers/TV to announce on (optional)",
+"tts_engine": "Text-to-speech engine to use (optional)"
 }
 },
 "profiles": {
