@@ -4,6 +4,18 @@ Historique des versions de l'integration Programme TNT FR. Reconstitue a partir 
 manifest.json et de l'historique Git ; le detail complet reste dans l'historique des
 commits.
 
+## 3.0.15 - 2026-12-07
+
+- Corrige le cache XMLTV : l'ETag et le Last-Modified ne sont memorises qu'apres une
+  lecture et un parsing reussis (avant, un echec rendait la requete suivante
+  conditionnelle et le cache n'etait plus rafraichi).
+- Un rappel dont l'heure de debut n'a pas de fuseau horaire est refuse avec une erreur
+  claire au lieu d'une exception.
+- Restaure correctement le volume d'origine quand plusieurs rappels se chevauchent sur
+  un meme lecteur.
+- L'etape "general" des options conserve desormais les autres reglages (appareils de
+  notification, lecteurs, moteur TTS, volume d'annonce).
+
 ## 3.0.14 - 2026-11-06
 
 - Telechargement allege du flux XMLTV : quand la selection de chaines ne contient que
