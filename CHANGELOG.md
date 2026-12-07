@@ -4,6 +4,12 @@ Historique des versions de l'integration Programme TNT FR. Reconstitue a partir 
 manifest.json et de l'historique Git ; le detail complet reste dans l'historique des
 commits.
 
+## 3.0.16 - 2026-12-07
+
+- Ajoute les 4 libelles anglais manquants dans la configuration et les options.
+- Marque le SHA-1 des identifiants de rappel comme non destine a la securite
+  (identifiants inchanges).
+
 ## 3.0.15 - 2026-12-07
 
 - Corrige le cache XMLTV : l'ETag et le Last-Modified ne sont memorises qu'apres une
