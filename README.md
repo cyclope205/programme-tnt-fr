@@ -241,7 +241,9 @@ Les appareils utilisés pour les rappels se configurent via des **profils de rap
 
 Chaque profil peut également définir un volume d'annonce (0 à 100 %) : le volume de l'enceinte/TV ciblée est temporairement réglé sur cette valeur juste avant l'annonce vocale, puis restauré à son niveau d'origine juste après (délai estimé selon la longueur du message). Ce réglage est facultatif : s'il n'est pas défini, aucun changement de volume n'est appliqué.
 
-Pour que plusieurs personnes du foyer reçoivent leurs rappels chacune sur leurs propres appareils, un profil distinct peut être créé pour chacune, avec ses propres cibles indépendantes des autres profils. Le profil est ensuite sélectionnable dans la fiche du programme au moment de programmer le rappel ; sans profil configuré, aucun rappel ne peut être envoyé.### Chaînes disponibles
+Pour que plusieurs personnes du foyer reçoivent leurs rappels chacune sur leurs propres appareils, un profil distinct peut être créé pour chacune, avec ses propres cibles indépendantes des autres profils. Le profil est ensuite sélectionnable dans la fiche du programme au moment de programmer le rappel ; sans profil configuré, aucun rappel ne peut être envoyé.
+
+### Chaînes disponibles
 
 Liste complète des identifiants `channel_id` utilisés par l'intégration (utile pour repérer une chaîne, ou pour configurer `favorite_channels` / `zap_channel_scripts`).
 
@@ -453,8 +455,8 @@ Les chaines favorites, épinglées en tête du carrousel avec une étoile, se co
 ```yaml
 type: custom:programme-tnt-fr-card
 favorite_channels:
-  - TF1
-  - France 2
+  - TF1.fr
+  - France2.fr
 ```
 
 Comme pour les bascules `show_*`, cette option est aussi accessible depuis l'éditeur visuel de la carte, sans avoir à écrire de YAML : la liste des chaines y est regroupée par pays (« Chaînes françaises » / « Chaînes belges ») pour s'y retrouver plus facilement.
