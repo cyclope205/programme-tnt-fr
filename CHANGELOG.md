@@ -4,6 +4,14 @@ Historique des versions de l'integration Programme TNT FR. Reconstitue a partir 
 manifest.json et de l'historique Git ; le detail complet reste dans l'historique des
 commits.
 
+## 3.0.17 - 2026-12-21
+
+- Configuration de la carte : les libelles des interrupteurs et les noms des chaines
+  s'affichent de nouveau sur les versions recentes de Home Assistant, qui ont retire
+  `ha-formfield` (issue #22).
+- Numero de version de la carte realigne sur celui de l'integration (reste a 3.0.2),
+  pour que le navigateur recharge la carte apres la mise a jour.
+
 ## 3.0.16 - 2026-12-07
 
 - Ajoute les 4 libelles anglais manquants dans la configuration et les options.

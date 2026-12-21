@@ -5,7 +5,7 @@
  * type: custom:programme-tnt-fr-card
  */
 
-const CARD_VERSION = "3.0.2";
+const CARD_VERSION = "3.0.17";
 (function () {
   "use strict";
 
@@ -1887,17 +1887,37 @@ if (progDate) metaParts.push(progDate);
       var wrap = document.createElement("div");
       wrap.style.padding = "12px 16px";
 
-      function addToggle(key, label) {
-        var row = document.createElement("ha-formfield");
-        row.setAttribute("label", label);
+      // Ligne "interrupteur + libelle" geree par la carte : ha-formfield a ete
+      // retire de l'interface Home Assistant (voir issue #22), le libelle
+      // n'apparaissait plus.
+      function addSwitchRow(label, checked, padding, onToggle) {
+        var row = document.createElement("div");
         row.style.display = "flex";
         row.style.alignItems = "center";
-        row.style.padding = "6px 0";
+        row.style.gap = "12px";
+        row.style.padding = padding;
         var sw = document.createElement("ha-switch");
-        sw.checked = self._config[key] !== false;
+        sw.checked = checked;
         sw.addEventListener("change", function (ev) {
+          onToggle(ev.target.checked);
+        });
+        var text = document.createElement("span");
+        text.textContent = label;
+        text.style.flex = "1";
+        text.style.cursor = "pointer";
+        text.addEventListener("click", function () {
+          sw.checked = !sw.checked;
+          onToggle(sw.checked);
+        });
+        row.appendChild(sw);
+        row.appendChild(text);
+        wrap.appendChild(row);
+      }
+
+      function addToggle(key, label) {
+        addSwitchRow(label, self._config[key] !== false, "6px 0", function (checked) {
           var newConfig = Object.assign({}, self._config);
-          newConfig[key] = ev.target.checked;
+          newConfig[key] = checked;
           self._config = newConfig;
           self.dispatchEvent(new CustomEvent("config-changed", {
             detail: { config: newConfig },
@@ -1905,8 +1925,6 @@ if (progDate) metaParts.push(progDate);
             composed: true
           }));
         });
-        row.appendChild(sw);
-        wrap.appendChild(row);
       }
 
       addToggle("show_current", "Afficher l''En ce moment''");
@@ -2046,17 +2064,10 @@ if (progDate) metaParts.push(progDate);
               wrap.appendChild(groupHeader);
             }
 
-            var row = document.createElement("ha-formfield");
-            row.setAttribute("label", attrs.channel_name || id);
-            row.style.display = "flex";
-            row.style.alignItems = "center";
-            row.style.padding = "4px 0";
-            var sw = document.createElement("ha-switch");
-            sw.checked = !!favSet[cid];
-            sw.addEventListener("change", function (ev) {
+            addSwitchRow(attrs.channel_name || id, !!favSet[cid], "4px 0", function (checked) {
               var current = (self._config.favorite_channels || []).slice();
               var idx = current.indexOf(cid);
-              if (ev.target.checked) {
+              if (checked) {
                 if (idx === -1) current.push(cid);
               } else if (idx !== -1) {
                 current.splice(idx, 1);
@@ -2069,8 +2080,6 @@ if (progDate) metaParts.push(progDate);
                 composed: true
               }));
             });
-            row.appendChild(sw);
-            wrap.appendChild(row);
           });
         }
       }
