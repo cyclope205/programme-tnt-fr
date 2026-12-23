@@ -90,6 +90,13 @@ Un clic sur "Carrousel" dans l'entête revient a la vue de départ.
 Un bouton dans l'entête de la carte ouvre le classement des films les mieux notes (TMDB) en 1ere partie de soirée, navigable jour par jour sur environ une semaine — la même logique que la carte markdown ci-dessous, mais sans se limiter au soir même.
 
 -------------------------------------------------------------------------------------------------------------------------------------------------------------------
+### Ce soir
+
+Le bouton "Ce soir" affiche en petites vignettes la 1ere partie de soirée de toutes les chaines suivies, favorites en premier, pour tout voir d'un coup d'oeil. Cliquer sur une vignette ouvre le détail du programme.
+
+<img width="300" alt="Vue Ce soir : la premiere partie de soiree en vignettes" src="https://raw.githubusercontent.com/cyclope205/programme-tnt-fr/main/docs/screenshots/vue-ce-soir.jpg" /> <img width="290" alt="Vue Ce soir : suite des chaines" src="https://raw.githubusercontent.com/cyclope205/programme-tnt-fr/main/docs/screenshots/vue-ce-soir-2.jpg" />
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ### Rappels
 
 Depuis le détail d'un programme (clic sur une vignette), un bouton propose d'être notifié 5, 10 ou 15 minutes avant le début. Le rappel est conservé même si Home Assistant redémarre entre-temps, peut être annulé à tout moment depuis la même fiche, et ne s'affiche pas pour un programme déjà en cours de diffusion. Il peut être envoyé sous forme de notification (mobile, Alexa...) et/ou annoncé vocalement sur une enceinte ou une TV (`media_player`) via la synthèse vocale de Home Assistant.
@@ -415,9 +422,9 @@ Cette option est également disponible dans l'éditeur visuel, juste après les 
 
 -------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-#### Vues affichees (Carrousel / Favoris / Guide TV / Top films)
+#### Vues affichees (Carrousel / Favoris / Guide TV / Top films / Ce soir)
 
-Les quatre vues de la carte (Carrousel, Favoris, Guide TV, Top films) peuvent elles aussi être masquées individuellement, avec les options suivantes (toutes à `true` par défaut) :
+Les cinq vues de la carte (Carrousel, Favoris, Guide TV, Top films, Ce soir) peuvent elles aussi être masquées individuellement, avec les options suivantes (toutes à `true` par défaut) :
 
 ```yaml
 type: custom:programme-tnt-fr-card
@@ -425,9 +432,10 @@ show_carousel: true
 show_favorites: true
 show_guide_tv: true
 show_top_films: true
+show_tonight: true
 ```
 
-La vue Favoris ne s'affiche de toute façon que si au moins une chaîne favorite est configurée (`favorite_channels`), même si `show_favorites` vaut `true`. Ces quatre bascules sont également disponibles dans l'éditeur visuel, sous "Vues disponibles". Les boutons de navigation dans l'entête ne s'affichent que si plusieurs vues sont actives à la fois ; si une seule vue reste activée, la carte l'affiche directement sans bouton de navigation (utile par exemple pour n'afficher que le Guide TV sur un écran dédié).
+La vue Favoris ne s'affiche de toute façon que si au moins une chaîne favorite est configurée (`favorite_channels`), même si `show_favorites` vaut `true`. Ces cinq bascules sont également disponibles dans l'éditeur visuel, sous "Vues disponibles". Les boutons de navigation dans l'entête ne s'affichent que si plusieurs vues sont actives à la fois ; si une seule vue reste activée, la carte l'affiche directement sans bouton de navigation (utile par exemple pour n'afficher que le Guide TV sur un écran dédié).
 
 -------------------------------------------------------------------------------------------------------------------------------------------------------------------
 

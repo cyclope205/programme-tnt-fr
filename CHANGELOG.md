@@ -4,6 +4,13 @@ Historique des versions de l'integration Programme TNT FR. Reconstitue a partir 
 manifest.json et de l'historique Git ; le detail complet reste dans l'historique des
 commits.
 
+## 3.1.0 - 2026-12-23
+
+- Nouvelle vue "Ce soir" : la 1ere partie de soiree de toutes les chaines en vignettes,
+  chaines favorites en premier, avec le detail et le rappel au clic (idee de l'issue #22).
+  Activee par defaut, masquable avec `show_tonight: false` ou depuis l'editeur.
+- Les boutons d'en-tete de la carte passent a la ligne quand la place manque.
+
 ## 3.0.17 - 2026-12-21
 
 - Configuration de la carte : les libelles des interrupteurs et les noms des chaines
