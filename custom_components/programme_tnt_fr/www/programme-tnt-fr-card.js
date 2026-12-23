@@ -5,7 +5,7 @@
  * type: custom:programme-tnt-fr-card
  */
 
-const CARD_VERSION = "3.1.0";
+const CARD_VERSION = "3.1.1";
 (function () {
   "use strict";
 
@@ -141,7 +141,7 @@ const CARD_VERSION = "3.1.0";
     ".film-info { min-width: 0; margin-top: 6px; }",
     ".film-title { font-weight: 700; font-size: 0.92em; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }",
     ".film-meta { font-size: 0.75em; opacity: 0.75; margin-top: 3px; }",
-    ".tonight-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px 10px; align-items: start; }",
+    ".tonight-grid { display: grid; grid-template-columns: repeat(var(--tntfr-columns, 2), minmax(0, 1fr)); gap: 14px 10px; align-items: start; }",
     ".tonight-grid .poster-card { width: auto; min-width: 0; border-radius: 10px; text-align: center; }",
     ".tonight-grid .poster-image-wrap { border-radius: 10px; box-shadow: 0 3px 8px rgba(0,0,0,0.3); }",
     ".tonight-grid .poster-channel-badge { width: 30px; height: 30px; bottom: 7px; left: 7px; padding: 3px; }",
