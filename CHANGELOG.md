@@ -4,6 +4,12 @@ Historique des versions de l'integration Programme TNT FR. Reconstitue a partir 
 manifest.json et de l'historique Git ; le detail complet reste dans l'historique des
 commits.
 
+## 3.1.1 - 2026-12-23
+
+### Corrigé
+
+- La vue « Ce soir » applique maintenant le réglage « Nombre de jaquettes visibles » (`columns`).
+
 ## 3.1.0 - 2026-12-23
 
 - Nouvelle vue "Ce soir" : la 1ere partie de soiree de toutes les chaines en vignettes,

@@ -92,7 +92,7 @@ Un bouton dans l'entête de la carte ouvre le classement des films les mieux not
 -------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ### Ce soir
 
-Le bouton "Ce soir" affiche en petites vignettes la 1ere partie de soirée de toutes les chaines suivies, favorites en premier, pour tout voir d'un coup d'oeil. Cliquer sur une vignette ouvre le détail du programme.
+Le bouton "Ce soir" affiche en vignettes (nombre par ligne réglé par `columns`) la 1ere partie de soirée de toutes les chaines suivies, favorites en premier, pour tout voir d'un coup d'oeil. Cliquer sur une vignette ouvre le détail du programme.
 
 <img width="300" alt="Vue Ce soir : la premiere partie de soiree en vignettes" src="https://raw.githubusercontent.com/cyclope205/programme-tnt-fr/main/docs/screenshots/vue-ce-soir.jpg" /> <img width="290" alt="Vue Ce soir : suite des chaines" src="https://raw.githubusercontent.com/cyclope205/programme-tnt-fr/main/docs/screenshots/vue-ce-soir-2.jpg" />
 

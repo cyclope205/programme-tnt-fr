@@ -25,3 +25,9 @@ def test_card_exposes_tonight_view_and_its_toggle():
     """Vue "Ce soir" (issue #22) : bouton d'en-tete et interrupteur de l'editeur."""
     assert '["tonight", "Ce soir", "show_tonight"]' in CARD
     assert 'addToggle("show_tonight"' in CARD
+
+
+def test_tonight_grid_follows_columns_option() -> None:
+    """La vue Ce soir suit le reglage du nombre de jaquettes (columns)."""
+    rule = next(line for line in CARD.splitlines() if '".tonight-grid {' in line)
+    assert "repeat(var(--tntfr-columns, 2), minmax(0, 1fr))" in rule
