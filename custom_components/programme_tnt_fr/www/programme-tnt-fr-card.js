@@ -5,7 +5,7 @@
  * type: custom:programme-tnt-fr-card
  */
 
-const CARD_VERSION = "3.0.17";
+const CARD_VERSION = "3.1.0";
 (function () {
   "use strict";
 
@@ -13,7 +13,7 @@ const CARD_VERSION = "3.0.17";
     "ha-card { padding: 16px; overflow: hidden; }",
     ".header { font-size: 1.2em; font-weight: 500; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }",
     ".header-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }",
-    ".header-actions { display: flex; gap: 6px; flex-shrink: 0; }",
+    ".header-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; min-width: 0; }",
     ".header-guide-link { flex-shrink: 0; border: none; background: var(--secondary-background-color, #2a2a2a); color: var(--primary-text-color); font-size: 0.62em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; padding: 7px 12px; border-radius: 999px; cursor: pointer; font-family: inherit; display: flex; align-items: center; gap: 5px; }",
     ".header-guide-link:active { transform: scale(0.96); }",
     ".header-guide-link.active { background: var(--primary-color, #3f6fe0); color: #fff; }",
@@ -140,7 +140,17 @@ const CARD_VERSION = "3.0.17";
     ".film-medal-badge { position: absolute; top: 6px; left: 6px; font-size: 1.4em; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.6)); }",
     ".film-info { min-width: 0; margin-top: 6px; }",
     ".film-title { font-weight: 700; font-size: 0.92em; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }",
-    ".film-meta { font-size: 0.75em; opacity: 0.75; margin-top: 3px; }"
+    ".film-meta { font-size: 0.75em; opacity: 0.75; margin-top: 3px; }",
+    ".tonight-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px 10px; align-items: start; }",
+    ".tonight-grid .poster-card { width: auto; min-width: 0; border-radius: 10px; text-align: center; }",
+    ".tonight-grid .poster-image-wrap { border-radius: 10px; box-shadow: 0 3px 8px rgba(0,0,0,0.3); }",
+    ".tonight-grid .poster-channel-badge { width: 30px; height: 30px; bottom: 7px; left: 7px; padding: 3px; }",
+    ".tonight-grid .poster-favorite-badge { width: 18px; height: 18px; top: 5px; left: 5px; }",
+    ".tonight-grid .poster-favorite-badge svg { width: 10px; height: 10px; }",
+    ".tonight-grid .poster-content { padding: 5px 2px 0; }",
+    ".tonight-grid .poster-title { font-size: 0.9em; line-height: 1.2; }",
+    ".tonight-grid .poster-time { font-size: 0.76em; margin: 0 0 2px; }",
+    ".tonight-grid .poster-empty-msg { font-size: 0.7em; padding: 4px; }"
   ].join("\n");
 
     // Voir option de carte "zap_channel_scripts" (documentee dans le README) :
@@ -162,7 +172,8 @@ var SLOT_DEFS = [
     ["carousel", "Carrousel", "show_carousel"],
     ["favorites", "Favoris", "show_favorites"],
     ["guide", "Guide TV", "show_guide_tv"],
-    ["topfilms", "Top films", "show_top_films"]
+    ["topfilms", "Top films", "show_top_films"],
+    ["tonight", "Ce soir", "show_tonight"]
   ];
 
   var CHEVRON_LEFT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>';
@@ -362,6 +373,7 @@ var SLOT_DEFS = [
       this._entities = this._config.entities || null;
       this._built = false;
       this._carouselSig = null;
+      this._tonightSig = null;
       this._view = this._firstEnabledView();
       this._guideBuilt = false;
       this._guideCache = {};
@@ -522,6 +534,11 @@ var SLOT_DEFS = [
       filmsRoot.hidden = true;
       card.appendChild(filmsRoot);
 
+      var tonightRoot = document.createElement("div");
+      tonightRoot.className = "tonight-root";
+      tonightRoot.hidden = true;
+      card.appendChild(tonightRoot);
+
       var overlay = document.createElement("div");
       overlay.className = "overlay";
       overlay.hidden = true;
@@ -560,6 +577,7 @@ var SLOT_DEFS = [
         body: body,
         guideRoot: guideRoot,
         filmsRoot: filmsRoot,
+        tonightRoot: tonightRoot,
         overlay: overlay,
         modalIcon: overlay.querySelector(".modal-icon"),
         modalTitle: overlay.querySelector(".modal-title"),
@@ -662,14 +680,67 @@ var SLOT_DEFS = [
       els.body.hidden = this._view !== "carousel" && this._view !== "favorites";
       els.guideRoot.hidden = this._view !== "guide";
       els.filmsRoot.hidden = this._view !== "topfilms";
+      els.tonightRoot.hidden = this._view !== "tonight";
 
       if (this._view === "guide") {
         this._ensureGuideBuilt();
       } else if (this._view === "topfilms") {
         this._ensureFilmsBuilt();
+      } else if (this._view === "tonight") {
+        this._renderTonight();
       } else {
         this._renderCarousel();
       }
+    }
+
+    // Vue "Ce soir" : la 1re partie de soiree de toutes les chaines en
+    // petites vignettes, favorites en premier.
+    _renderTonight() {
+      var self = this;
+      var hass = this._hass;
+      var root = this._els.tonightRoot;
+      var entities = this._resolveEntities();
+
+      var sig = this._computeDataSig();
+      if (this._tonightSig === sig && root.children.length) return;
+      this._tonightSig = sig;
+
+      var favSet = {};
+      (this._config.favorite_channels || []).forEach(function (cid) { favSet[cid] = true; });
+
+      var grid = document.createElement("div");
+      grid.className = "tonight-grid";
+      entities.forEach(function (entityId) {
+        var attrs = hass.states[entityId].attributes || {};
+        var label = attrs.channel_name || entityId;
+        var tile = self._buildPosterCard(
+          label,
+          "prime_time",
+          attrs.prime_time,
+          attrs.channel_icon || null,
+          !!favSet[attrs.channel_id],
+          attrs.channel_id
+        );
+        tile.title = label;
+        // Vignette compacte : l'heure de debut au-dessus du titre, le nom de
+        // la chaine seulement quand il n'y a pas de logo pour l'identifier.
+        var timeEl = tile.querySelector(".poster-time");
+        if (timeEl) {
+          var parts = [formatTime(attrs.prime_time.start) || "?"];
+          if (!attrs.channel_icon) parts.push(label);
+          timeEl.textContent = parts.join(" \u2022 ");
+          timeEl.parentNode.insertBefore(timeEl, timeEl.parentNode.firstChild);
+        } else if (!attrs.channel_icon) {
+          var nameEl = document.createElement("div");
+          nameEl.className = "poster-time";
+          nameEl.textContent = label;
+          tile.appendChild(nameEl);
+        }
+        grid.appendChild(tile);
+      });
+
+      root.innerHTML = "";
+      root.appendChild(grid);
     }
 
     _renderCarousel() {
@@ -2005,6 +2076,7 @@ if (progDate) metaParts.push(progDate);
       }
       addToggle("show_guide_tv", "Afficher le Guide TV");
       addToggle("show_top_films", "Afficher le Top films");
+      addToggle("show_tonight", "Afficher la vue Ce soir");
 
       if (self._hass) {
         var hass = self._hass;

@@ -19,3 +19,9 @@ def test_card_version_matches_manifest():
 def test_card_editor_does_not_use_removed_ha_formfield():
     """ha-formfield n'existe plus dans Home Assistant (issue #22)."""
     assert 'createElement("ha-formfield")' not in CARD
+
+
+def test_card_exposes_tonight_view_and_its_toggle():
+    """Vue "Ce soir" (issue #22) : bouton d'en-tete et interrupteur de l'editeur."""
+    assert '["tonight", "Ce soir", "show_tonight"]' in CARD
+    assert 'addToggle("show_tonight"' in CARD
