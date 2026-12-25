@@ -4,6 +4,13 @@ Historique des versions de l'integration Programme TNT FR. Reconstitue a partir 
 manifest.json et de l'historique Git ; le detail complet reste dans l'historique des
 commits.
 
+## 3.1.2-beta.1 - 2026-12-25
+
+Pre-version de test (issue #26).
+
+- Les images de programme SFR que le flux TV donne en http sont demandees en https.
+  Activee par defaut, desactivable avec `https_images: false` ou depuis l'editeur.
+
 ## 3.1.1 - 2026-12-23
 
 ### Corrigé

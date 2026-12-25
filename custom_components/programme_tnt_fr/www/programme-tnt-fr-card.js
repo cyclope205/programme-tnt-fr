@@ -5,7 +5,7 @@
  * type: custom:programme-tnt-fr-card
  */
 
-const CARD_VERSION = "3.1.1";
+const CARD_VERSION = "3.1.2-beta.1";
 (function () {
   "use strict";
 
@@ -279,6 +279,15 @@ var SLOT_DEFS = [
 
   function normalizeSearch(s) {
     return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
+  // Option "https_images" (activee par defaut) : demande en https les images
+  // de programme SFR que le flux TV donne en http, bloquees par certains
+  // appareils quand Home Assistant est ouvert en https (issue #26).
+  function programmeImageUrl(url, config) {
+    var prefix = "http://static-cdn.tv.sfr.net/";
+    if (!config || config.https_images === false || !url || url.indexOf(prefix) !== 0) return url;
+    return "https://" + url.slice("http://".length);
   }
 
   function isProgLive(prog) {
@@ -898,7 +907,7 @@ var SLOT_DEFS = [
         return btn;
       }
 
-      var artUrl = prog.poster || prog.icon || null;
+      var artUrl = prog.poster || programmeImageUrl(prog.icon, self._config) || null;
       if (artUrl) {
         var img = document.createElement("img");
         img.className = "poster-bg";
@@ -1365,7 +1374,7 @@ if (progDate) metaParts.push(progDate);
       imageWrap.className = "guide-item-image-wrap";
       item.appendChild(imageWrap);
 
-            var artUrl = prog.poster || prog.icon || channelIcon || null;
+            var artUrl = prog.poster || programmeImageUrl(prog.icon, self._config) || channelIcon || null;
       if (artUrl) {
         var img = document.createElement("img");
         img.className = "guide-item-img";
@@ -1670,7 +1679,7 @@ if (progDate) metaParts.push(progDate);
     _openModal(channelLabel, prog) {
       var els = this._els;
       if (prog.icon) {
-        els.modalIcon.src = prog.icon;
+        els.modalIcon.src = programmeImageUrl(prog.icon, this._config);
         els.modalIcon.hidden = false;
       } else {
         els.modalIcon.hidden = true;
@@ -2003,6 +2012,7 @@ if (progDate) metaParts.push(progDate);
       addToggle("hide_next_poster", "Masquer les jaquettes de \"A suivre\" (texte seul)");
       addToggle("show_prime_time", "Afficher la 1re partie de soiree");
       addToggle("show_second_part", "Afficher la 2e partie de soiree");
+      addToggle("https_images", "Images en https (si des affiches manquent)");
 
       var carouselTitle = document.createElement("div");
       carouselTitle.textContent = "Carrousel";
