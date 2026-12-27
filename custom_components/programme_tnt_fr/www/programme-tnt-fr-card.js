@@ -5,7 +5,7 @@
  * type: custom:programme-tnt-fr-card
  */
 
-const CARD_VERSION = "3.1.2";
+const CARD_VERSION = "3.1.3";
 (function () {
   "use strict";
 
@@ -293,6 +293,22 @@ var SLOT_DEFS = [
   function isProgLive(prog) {
     var f = liveFraction(prog);
     return f !== null && f > 0 && f < 1;
+  }
+
+  // Top films : la categorie XMLTV d'un film est souvent son genre ("Comedie",
+  // "Drame"...) et pas "Film". On accepte alors la fiche film TMDB, sauf pour
+  // les formats hors fiction et les fiches trop peu notees pour etre fiables.
+  function isTopFilm(category, mediaType, rating, votes) {
+    if (mediaType !== "movie" || !(rating > 0)) return false;
+    var c = String(category || "").trim().toLowerCase();
+    var explicit = ["film", "long m\u00e9trage", "long metrage", "cin\u00e9ma", "cinema"];
+    if (explicit.some(function (k) { return c.includes(k); })) return true;
+    var nonFiction = ["documentaire", "doc ", "culture", "concert", "spectacle",
+      "th\u00e9\u00e2tre", "magazine", "info", "journal", "soci\u00e9t\u00e9", "sport",
+      "divertissement", "\u00e9mission", "s\u00e9rie", "musique", "religion",
+      "t\u00e9l\u00e9r\u00e9alit\u00e9", "in\u00e9dit"];
+    if (c === "jeu" || nonFiction.some(function (k) { return c.includes(k); })) return false;
+    return votes >= 20;
   }
 
   function pickPrimeTimeProgramme(progs, thresholdDate) {
@@ -1583,7 +1599,7 @@ if (progDate) metaParts.push(progDate);
         var category = pick.category || "";
         var mediaType = pick.tmdb_media_type || "";
         var rating = Number(pick.tmdb_rating || 0);
-        if (["film","long m\u00e9trage","long metrage","cin\u00e9ma","cinema"].some((k) => (category || "").toLowerCase().includes(k)) && mediaType === "movie" && rating > 0) {
+        if (isTopFilm(category, mediaType, rating, Number(pick.tmdb_votes || 0))) {
           films.push({
             title: pick.title,
             channel: attrs.channel_name || cid,

@@ -73,3 +73,32 @@ def test_every_programme_icon_goes_through_https_option():
 
 def test_editor_has_https_images_switch():
     assert 'addToggle("https_images", ' in CARD
+
+
+@pytest.mark.parametrize(
+    ("category", "media_type", "rating", "votes", "expected"),
+    [
+        ("Film fantastique", "movie", 7.0, 16408, True),
+        ("Film", "movie", 5.0, 1, True),
+        ("Comédie", "movie", 7.9, 1540, True),
+        ("Animation", "movie", 6.9, 6160, True),
+        ("Histoire", "movie", 7.2, 1565, True),
+        ("Histoire", "movie", 7.3, 3, False),
+        ("Jeunesse", "movie", 6.0, 500, True),
+        ("Jeu", "movie", 6.0, 500, False),
+        ("Documentaire", "movie", 8.3, 900, False),
+        ("Culture Infos", "movie", 8.0, 500, False),
+        ("Spectacle", "movie", 6.0, 500, False),
+        ("Série Dramatique", "movie", 7.0, 500, False),
+        ("Comédie", "tv", 7.0, 500, False),
+        ("Comédie", "movie", 0, 500, False),
+    ],
+)
+def test_top_films_accepts_movies_filed_by_genre(category, media_type, rating, votes, expected):
+    """Top films : un film classe par genre compte, un documentaire non."""
+    function = re.search(r"^  function isTopFilm\(.*?^  }\n", CARD, re.M | re.S)
+    assert function, "isTopFilm absente de la carte"
+    args = json.dumps([category, media_type, rating, votes])
+    script = f"{function.group(0)}console.log(JSON.stringify(isTopFilm(...{args})));"
+    result = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+    assert json.loads(result.stdout) is expected
