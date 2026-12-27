@@ -559,7 +559,9 @@ content: |
       {% set media_type = program.tmdb_media_type | default('') %}
       {% set rating = program.tmdb_rating | default(0) | float(0) %}
       {% set votes = program.tmdb_votes | default(0) | int(0) %}
-      {% if category == 'Film' and media_type == 'movie' and rating > 0 %}
+      {% set c = category | lower | trim %}
+      {% set nf = 'documentaire|doc |culture|concert|spectacle|théâtre|magazine|info|journal|société|sport|divertissement|émission|série|musique|religion|téléréalité|inédit' %}
+      {% if media_type == 'movie' and rating > 0 and (c is search('film|long métrage|long metrage|cinéma|cinema') or (c != 'jeu' and c is not search(nf) and votes >= 20)) %}
         {% set ns.films = ns.films + [{'title': program.title, 'channel': state_attr(entity, 'channel_name'), 'start': program.start, 'rating': rating, 'votes': votes, 'tmdb_id': program.tmdb_id, 'poster': program.poster, 'description': program.description}] %}
       {% endif %}
     {% endif %}
@@ -575,7 +577,7 @@ content: |
   {%- endif %}
 ```
 
-Aucune configuration nécessaire : le Template parcourt automatiquement tous les capteurs `programme_tnt_fr_*` présents chez l'utilisateur, quelles que soient les chaines sélectionnées à la configuration. Seul le filtre `category == 'Film'` est volontaire : TMDB catalogue parfois des captations de théâtre sous `tmdb_media_type: movie`, ce croisement avec la catégorie XMLTV évite les faux positifs. Chaque jaquette est un lien direct vers sa fiche TMDB (affiche, synopsis complet, casting) : pas besoin de re-chercher le film soi-même pour en savoir plus. Le titre du classement (`{{ displayed | length }}`) reflète désormais le nombre réel de films trouves, plutôt que d'afficher systématiquement "Top 3" même quand moins de films correspondent. La jaquette TMDB du film s'affiche désormais devant chaque titre, quand une correspondance est trouvée.
+Aucune configuration nécessaire : le Template parcourt automatiquement tous les capteurs `programme_tnt_fr_*` présents chez l'utilisateur, quelles que soient les chaines sélectionnées à la configuration. La catégorie XMLTV d'un film est souvent son genre ("Comédie", "Drame"...) et pas "Film" : le Template retient donc les fiches film TMDB, en écartant les formats hors fiction (documentaires, spectacles, concerts, séries, magazines...) et, hors catégorie "Film"/"Cinéma", les fiches de moins de 20 votes. Chaque jaquette est un lien direct vers sa fiche TMDB (affiche, synopsis complet, casting) : pas besoin de re-chercher le film soi-même pour en savoir plus. Le titre du classement (`{{ displayed | length }}`) reflète désormais le nombre réel de films trouves, plutôt que d'afficher systématiquement "Top 3" même quand moins de films correspondent. La jaquette TMDB du film s'affiche désormais devant chaque titre, quand une correspondance est trouvée.
 
  <img width="600" alt="image" src="https://github.com/user-attachments/assets/45b4270e-c43a-469f-a9bc-3ec5ffb852f9" />
 

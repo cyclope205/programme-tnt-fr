@@ -4,6 +4,14 @@ Historique des versions de l'integration Programme TNT FR. Reconstitue a partir 
 manifest.json et de l'historique Git ; le detail complet reste dans l'historique des
 commits.
 
+## 3.1.3 - 2026-12-27
+
+### Corrigé
+
+- « Top films » : les films dont le flux TV indique seulement le genre (« Comédie », « Drame », « Animation »...) sont de nouveau pris en compte.
+  Les documentaires, spectacles, concerts, séries et magazines restent écartés, ainsi que les fiches de moins de 20 votes hors catégorie « Film »/« Cinéma ».
+- README : même correction dans l'exemple de carte Markdown « Top 3 films du soir » (à recopier si vous l'utilisez).
+
 ## 3.1.2 - 2026-12-25
 
 ### Corrigé
