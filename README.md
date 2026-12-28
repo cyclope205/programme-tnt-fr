@@ -87,7 +87,7 @@ Un clic sur "Carrousel" dans l'entête revient a la vue de départ.
 -------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ### Top films
 
-Un bouton dans l'entête de la carte ouvre le classement des films les mieux notes (TMDB) en 1ere partie de soirée, navigable jour par jour sur environ une semaine — la même logique que la carte markdown ci-dessous, mais sans se limiter au soir même.
+Un bouton dans l'entête de la carte ouvre le classement des 4 films les mieux notes (TMDB) en 1ere partie de soirée, navigable jour par jour sur environ une semaine — la même logique que la carte markdown ci-dessous, mais sans se limiter au soir même.
 
 -------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ### Ce soir
@@ -109,7 +109,7 @@ Des **profils de rappel** peuvent être créés depuis les options de l'intégra
 
 Sur chaque vignette du carrousel, le logo de la chaîne peut devenir un bouton de zap : un clic appelle un script Home Assistant dédié à cette chaîne (via `script.turn_on`), par exemple pour changer la chaîne sur ta télé ou ta box. La carte ne contient aucune logique propre à une marque de box ou de TV : c'est toi qui associes, dans la config de la carte (`zap_channel_scripts`), quelle chaîne correspond à quel script — et c'est ce script, que tu dois avoir créé et testé toi-même au préalable, qui sait comment zapper sur ton propre matériel.
 
-Le zap fonctionne sur le Carrousel/Favoris (logo sur la jaquette) et sur le Guide TV (logo en haut de chaque colonne de chaîne). Le logo n'est cliquable que pour les chaînes présentes dans cette configuration : les autres restent de simples logos, sans effet au clic. Voir [Options d'affichage](#options-daffichage) pour la configuration complète.
+Le zap fonctionne sur le Carrousel/Favoris (logo sur la jaquette), sur le Guide TV (logo en haut de chaque colonne de chaîne) et sur la vue Top films (logo sur l'affiche). Le logo n'est cliquable que pour les chaînes présentes dans cette configuration : les autres restent de simples logos, sans effet au clic. Voir [Options d'affichage](#options-daffichage) pour la configuration complète.
 
 -------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ## Captures d'ecran
