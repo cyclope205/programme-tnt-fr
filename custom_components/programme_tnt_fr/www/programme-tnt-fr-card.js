@@ -5,7 +5,7 @@
  * type: custom:programme-tnt-fr-card
  */
 
-const CARD_VERSION = "3.1.3";
+const CARD_VERSION = "3.1.4";
 (function () {
   "use strict";
 
@@ -1608,13 +1608,15 @@ if (progDate) metaParts.push(progDate);
             votes: pick.tmdb_votes || 0,
             tmdbId: pick.tmdb_id,
             poster: pick.poster,
-            prog: pick
+            prog: pick,
+            channelId: cid,
+            channelIcon: attrs.channel_icon || null
           });
         }
       });
 
       films.sort(function (a, b) { return b.rating - a.rating; });
-      return films.slice(0, 3);
+      return films.slice(0, 4);
     }
 
     _renderFilmsDay(dateStr) {
@@ -1662,6 +1664,25 @@ if (progDate) metaParts.push(progDate);
           medalBadge.className = "film-medal-badge";
           medalBadge.textContent = medals[index];
           posterWrap.appendChild(medalBadge);
+        }
+        if (film.channelIcon) {
+          var badge = document.createElement("img");
+          badge.className = "poster-channel-badge";
+          badge.src = film.channelIcon;
+          badge.alt = "";
+          var zapScripts = (self._config && self._config.zap_channel_scripts) || {};
+          var zapScript = film.channelId ? zapScripts[film.channelId] : null;
+          if (zapScript) {
+            badge.classList.add("poster-channel-badge-zap");
+            badge.title = "Zapper sur " + film.channel;
+            badge.addEventListener("click", function (ev) {
+              ev.stopPropagation();
+              if (self._hass) {
+                self._hass.callService("script", "turn_on", { entity_id: zapScript });
+              }
+            });
+          }
+          posterWrap.appendChild(badge);
         }
         row.appendChild(posterWrap);
 

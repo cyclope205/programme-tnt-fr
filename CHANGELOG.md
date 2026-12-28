@@ -4,6 +4,16 @@ Historique des versions de l'integration Programme TNT FR. Reconstitue a partir 
 manifest.json et de l'historique Git ; le detail complet reste dans l'historique des
 commits.
 
+## 3.1.4 - 2026-12-28
+
+### Ajouté
+
+- « Top films » : logo de la chaîne sur chaque affiche, avec zap au clic pour les chaînes présentes dans `zap_channel_scripts`.
+
+### Modifié
+
+- « Top films » propose maintenant 4 films au lieu de 3 (deux rangées complètes). Les médailles restent sur les 3 premiers.
+
 ## 3.1.3 - 2026-12-27
 
 ### Corrigé
