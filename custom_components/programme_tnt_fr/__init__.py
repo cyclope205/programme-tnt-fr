@@ -74,6 +74,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # chaque changement de la selection de chaines.
     tnt_only = set(channels) <= set(TNT_CHANNELS)
     coordinator = ProgrammeTntFrCoordinator(hass, channels, tmdb_api_key, tnt_only=tnt_only)
+    entry.async_on_unload(coordinator.async_cancel_full_load)
     await coordinator.async_config_entry_first_refresh()
 
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator

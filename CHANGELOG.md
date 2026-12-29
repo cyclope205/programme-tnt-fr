@@ -4,6 +4,12 @@ Historique des versions de l'integration Programme TNT FR. Reconstitue a partir 
 manifest.json et de l'historique Git ; le detail complet reste dans l'historique des
 commits.
 
+## 3.1.5 - 2026-12-29
+
+### Modifié
+
+- Démarrage plus rapide quand la sélection mêle chaînes TNT et chaînes hors TNT : le guide TNT (allégé) est chargé d'abord, puis le guide complet en arrière-plan. Les chaînes hors TNT se remplissent quelques secondes plus tard.
+
 ## 3.1.4 - 2026-12-28
 
 ### Ajouté
