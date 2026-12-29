@@ -17,11 +17,13 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    ALL_CHANNELS,
     DAY_RESET,
     DEFAULT_TMDB_API_KEY,
     FETCH_MIN_INTERVAL_MINUTES,
     LATE_NIGHT_START,
     PRIME_TIME_START,
+    TNT_CHANNELS,
     TMDB_IMAGE_BASE_URL,
     TMDB_SEARCH_MOVIE_URL,
     TMDB_SEARCH_TV_URL,
@@ -246,6 +248,11 @@ class ProgrammeTntFrCoordinator(DataUpdateCoordinator):
         # l'utilisateur ne depend d'aucune chaine belge ou "extra", absentes
         # de ce flux allege - sinon on garde le guide complet xmltv_fr.xml.
         self._xmltv_url = XMLTV_TNT_URL if tnt_only else XMLTV_URL
+        # Selection mixte (TNT + hors TNT) : au demarrage on ne charge que le
+        # flux allege, puis le guide complet en arriere-plan, pour ne pas
+        # retarder le demarrage de Home Assistant.
+        self._full_pending = not tnt_only and any(c in TNT_CHANNELS for c in channels)
+        self._full_task: asyncio.Task | None = None
         self._tmdb_api_key = tmdb_api_key or DEFAULT_TMDB_API_KEY
         self._session = async_get_clientsession(hass)
         self._programmes_by_channel: dict[str, list[Programme]] = {}
@@ -285,6 +292,17 @@ class ProgrammeTntFrCoordinator(DataUpdateCoordinator):
         need_fetch = self._last_fetch is None or (now - self._last_fetch) >= timedelta(
             minutes=FETCH_MIN_INTERVAL_MINUTES
         )
+        if getattr(self, "_full_pending", False):
+            if not self._programmes_by_channel:
+                try:
+                    await self._fetch_and_parse(XMLTV_TNT_URL)
+                except Exception as err:  # noqa: BLE001
+                    # Repli : chargement direct du guide complet.
+                    _LOGGER.warning("Echec du flux TNT, chargement du guide complet: %s", err)
+                    self._full_pending = False
+            if self._full_pending:
+                self._start_full_load()
+                need_fetch = False
         if need_fetch:
             try:
                 await self._fetch_and_parse()
@@ -341,9 +359,12 @@ class ProgrammeTntFrCoordinator(DataUpdateCoordinator):
         result: dict[str, dict] = {}
         for channel_id, (current, next, prime_time, second_part) in picks.items():
             meta = self._channels_meta.get(channel_id, {})
+            default_name = channel_id
+            if getattr(self, "_full_pending", False):
+                default_name = ALL_CHANNELS.get(channel_id, channel_id)
             result[channel_id] = {
                 "channel_id": channel_id,
-                "channel_name": meta.get("name", channel_id),
+                "channel_name": meta.get("name", default_name),
                 "channel_icon": meta.get("icon"),
                 "current": self._programme_dict(current),
                 "next": self._programme_dict(next),
@@ -847,14 +868,44 @@ class ProgrammeTntFrCoordinator(DataUpdateCoordinator):
         result = " ".join(words)
         return _LEADING_ARTICLE_RE.sub("", result, count=1)
 
-    async def _fetch_and_parse(self) -> None:
-        headers = {}
-        if self._etag:
-            headers["If-None-Match"] = self._etag
-        elif self._last_modified:
-            headers["If-Modified-Since"] = self._last_modified
+    def _start_full_load(self) -> None:
+        """Lance (ou relance apres un echec) le chargement du guide complet."""
+        if self._full_task is not None and not self._full_task.done():
+            return
+        self._full_task = self.hass.async_create_background_task(
+            self._async_load_full_feed(), "programme_tnt_fr_full_feed"
+        )
 
-        resp = await self._session.get(self._xmltv_url, timeout=60, headers=headers)
+    async def _async_load_full_feed(self) -> None:
+        try:
+            await self._fetch_and_parse()
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.warning(
+                "Echec du chargement du guide complet, nouvel essai au prochain cycle: %s",
+                err,
+            )
+            return
+        self._last_fetch = dt_util.now()
+        self._full_pending = False
+        await self.async_refresh()
+
+    def async_cancel_full_load(self) -> None:
+        """Annule le chargement en arriere-plan (dechargement de l'entree)."""
+        if self._full_task is not None:
+            self._full_task.cancel()
+
+    async def _fetch_and_parse(self, stage_url: str | None = None) -> None:
+        # stage_url : chargement provisoire du flux allege, sans validateurs
+        # HTTP (ils concernent uniquement le flux definitif self._xmltv_url).
+        headers = {}
+        if stage_url is None:
+            if self._etag:
+                headers["If-None-Match"] = self._etag
+            elif self._last_modified:
+                headers["If-Modified-Since"] = self._last_modified
+
+        url = stage_url or self._xmltv_url
+        resp = await self._session.get(url, timeout=60, headers=headers)
         if resp.status == 304:
             _LOGGER.debug("Flux XMLTV inchange depuis le dernier telechargement")
             return
@@ -878,8 +929,9 @@ class ProgrammeTntFrCoordinator(DataUpdateCoordinator):
 
         self._programmes_by_channel = programmes
         self._channels_meta = channels_meta
-        self._etag = new_etag
-        self._last_modified = new_last_modified
+        if stage_url is None:
+            self._etag = new_etag
+            self._last_modified = new_last_modified
 
     @staticmethod
     def _parse_xmltv_bytes(
