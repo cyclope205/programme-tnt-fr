@@ -22,6 +22,8 @@ from .const import (
     DEFAULT_TMDB_API_KEY,
     FETCH_MIN_INTERVAL_MINUTES,
     LATE_NIGHT_START,
+    PRIME_TIME_EARLIEST_START,
+    PRIME_TIME_LATEST_START,
     PRIME_TIME_START,
     TNT_CHANNELS,
     TMDB_IMAGE_BASE_URL,
@@ -1038,6 +1040,14 @@ class ProgrammeTntFrCoordinator(DataUpdateCoordinator):
             return None
 
         prime_time = _programme_at(PRIME_TIME_START)
+        if prime_time is not None and prime_time.start < datetime.combine(
+            broadcast_day, PRIME_TIME_EARLIEST_START, tzinfo=now.tzinfo
+        ):
+            latest = datetime.combine(broadcast_day, PRIME_TIME_LATEST_START, tzinfo=now.tzinfo)
+            for programme in progs:
+                if prime_time.stop <= programme.start <= latest:
+                    prime_time = programme
+                    break
         second_part = _programme_at(LATE_NIGHT_START)
         if second_part is not None and prime_time is not None and second_part is prime_time:
             second_part = None
