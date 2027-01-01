@@ -810,3 +810,39 @@ def test_extract_year_from_xmltv_date_various_granularities():
     assert extract(None) is None
     assert extract("") is None
     assert extract("abcd") is None
+
+
+def test_pick_slots_prime_time_skips_early_programme_overrunning_threshold():
+    # Film lance a 18h40 qui se termine a 21h25 : il couvre 21h15, mais la
+    # soiree commence avec le programme suivant.
+    progs = [
+        _programme(_dt(10, 18, 40), _dt(10, 21, 25), "Film de fin d'apres-midi"),
+        _programme(_dt(10, 21, 25), _dt(10, 23, 10), "Film du soir"),
+        _programme(_dt(10, 23, 10), _dt(10, 23, 59), "Fin de soiree"),
+    ]
+    coordinator = _coordinator_with(progs)
+    _, _, prime_time, second_part = coordinator._pick_slots("TF1.fr", _dt(10, 21, 17))
+    assert prime_time.title == "Film du soir"
+    assert second_part.title == "Fin de soiree"
+
+
+def test_pick_slots_prime_time_keeps_early_programme_when_nothing_starts_before_22h():
+    # Longue soiree (sport, direct) commencee tot : on la garde.
+    progs = [
+        _programme(_dt(10, 18, 0), _dt(10, 23, 0), "Grand direct"),
+        _programme(_dt(10, 23, 0), _dt(10, 23, 59), "Apres le direct"),
+    ]
+    coordinator = _coordinator_with(progs)
+    _, _, prime_time, second_part = coordinator._pick_slots("TF1.fr", _dt(10, 20, 0))
+    assert prime_time.title == "Grand direct"
+    assert second_part.title == "Apres le direct"
+
+
+def test_pick_slots_prime_time_keeps_programme_started_after_19h30():
+    progs = [
+        _programme(_dt(10, 19, 55), _dt(10, 21, 40), "Match"),
+        _programme(_dt(10, 21, 40), _dt(10, 23, 59), "Debrief"),
+    ]
+    coordinator = _coordinator_with(progs)
+    _, _, prime_time, _ = coordinator._pick_slots("TF1.fr", _dt(10, 20, 0))
+    assert prime_time.title == "Match"

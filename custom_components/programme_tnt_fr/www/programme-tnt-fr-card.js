@@ -5,7 +5,7 @@
  * type: custom:programme-tnt-fr-card
  */
 
-const CARD_VERSION = "3.1.5";
+const CARD_VERSION = "3.1.6";
 (function () {
   "use strict";
 

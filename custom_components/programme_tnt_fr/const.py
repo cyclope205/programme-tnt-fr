@@ -8,7 +8,7 @@ DOMAIN = "programme_tnt_fr"
 # Served-card cache-busting version, also returned via the
 # programme_tnt_fr/version websocket command so the card can detect a
 # stale cached copy of itself against the actually-installed backend.
-CARD_VERSION = "3.1.5"
+CARD_VERSION = "3.1.6"
 
 # XML TV Fr - flux dedie aux chaines de la TNT francaise.
 # Source et credits : https://github.com/racacax/XML-TV-Fr
@@ -63,6 +63,10 @@ FETCH_MIN_INTERVAL_MINUTES = 60
 # (bande-annonce, interstitiel de quelques minutes) ne soit choisi a la
 # place du programme vedette de la soiree.
 PRIME_TIME_START = time(21, 15)
+# Un programme lance avant cette heure et qui deborde sur 21h15 ne compte pas
+# comme 1re partie de soiree si le suivant demarre avant la limite ci-dessous.
+PRIME_TIME_EARLIEST_START = time(19, 30)
+PRIME_TIME_LATEST_START = time(22, 0)
 LATE_NIGHT_START = time(22, 40)
 DAY_RESET = time(5, 0)
 

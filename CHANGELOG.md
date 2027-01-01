@@ -4,6 +4,12 @@ Historique des versions de l'integration Programme TNT FR. Reconstitue a partir 
 manifest.json et de l'historique Git ; le detail complet reste dans l'historique des
 commits.
 
+## 3.1.6 - 2027-01-01
+
+### Corrigé
+
+- 1re partie de soirée : un programme commencé avant 19h30 et débordant sur 21h15 (long film de fin d'après-midi) n'est plus retenu quand le suivant démarre au plus tard à 22h.
+
 ## 3.1.5 - 2026-12-29
 
 ### Modifié
