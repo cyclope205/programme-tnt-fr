@@ -493,6 +493,36 @@ Cette option s'applique au logo de chaîne du Carrousel/Favoris et à celui du G
 Voir la liste complète des `channel_id` disponibles dans la section [Configuration](#configuration).
 
 -------------------------------------------------------------------------------------------------------------------------------------------------------------------
+#### Images en https (https_images)
+
+Certaines affiches de programme fournies par le flux TV (hébergées chez SFR) sont en `http`, et sont bloquées par certains appareils quand Home Assistant est ouvert en `https`. La carte les demande donc en `https` par défaut. L'option est aussi dans l'éditeur visuel (« Images en https ») ; pour garder les adresses d'origine :
+
+```yaml
+type: custom:programme-tnt-fr-card
+https_images: false
+```
+
+## Services de rappel
+
+Les boutons de rappel de la carte utilisent trois services, utilisables aussi dans vos automatisations :
+
+| Service | Rôle |
+|---|---|
+| `programme_tnt_fr.schedule_reminder` | Programme un rappel |
+| `programme_tnt_fr.cancel_reminder` | Annule un rappel programmé |
+| `programme_tnt_fr.get_reminder_status` | Renvoie les délais (en minutes) pour lesquels un rappel est programmé (réponse de service) |
+
+Champs : `channel_name` (nom affiché de la chaîne), `program_title`, `start_time` (ISO 8601), `profile_name` (facultatif, profil de rappel) et, pour programmer ou annuler, `minutes_before` (5, 10 ou 15).
+
+```yaml
+action: programme_tnt_fr.schedule_reminder
+data:
+  channel_name: TF1
+  program_title: Le 20h
+  start_time: "2026-09-01T20:00:00+02:00"
+  minutes_before: 10
+```
+
 ## Attributs disponibles
 
 Chaque capteur `sensor.programme_tnt_fr_<chaine>` expose sept attributs de premier niveau : l'identifiant, le nom et l'icône de la chaîne, plus un objet par créneau horaire :
